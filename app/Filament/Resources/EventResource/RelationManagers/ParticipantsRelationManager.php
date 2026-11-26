@@ -2,6 +2,17 @@
 
 namespace App\Filament\Resources\EventResource\RelationManagers;
 
+use Filament\Schemas\Schema;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\KeyValue;
+use Filament\Tables\Table;
+use Filament\Actions\ImportAction;
+use Filament\Actions\Action;
+use Filament\Actions\CreateAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ToggleColumn;
 use App\Filament\Imports\EventParticipantImporter;
 use App\Models\Event;
 use App\Models\EventParticipant;
@@ -15,9 +26,6 @@ use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
 use Filament\Tables;
 use Filament\Resources\RelationManagers\RelationManager;
-use Filament\Tables\Actions\Action;
-use Filament\Tables\Actions\CreateAction;
-use Filament\Tables\Actions\ImportAction;
 use Illuminate\Database\Eloquent\Model;
 
 class ParticipantsRelationManager extends RelationManager implements HasShieldPermissions
@@ -75,22 +83,22 @@ class ParticipantsRelationManager extends RelationManager implements HasShieldPe
         ];
     }
 
-    public function form(Forms\Form $form): Forms\Form
+    public function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\TextInput::make('rfid_tag')
+        return $schema
+            ->components([
+                TextInput::make('rfid_tag')
                     ->label('RFID Tag')
                     ->unique(ignoreRecord: true),
 
-                Forms\Components\KeyValue::make('data_json')
+                KeyValue::make('data_json')
                     ->label('Data Peserta')
                     ->keyLabel('Field')
                     ->valueLabel('Value'),
             ]);
     }
 
-    public function table(Tables\Table $table): Tables\Table
+    public function table(Table $table): Table
     {
         return $table
             ->headerActions([
@@ -104,7 +112,7 @@ class ParticipantsRelationManager extends RelationManager implements HasShieldPe
                     ->label('Database')
                     ->icon('heroicon-o-circle-stack')
                     ->color('info')
-                    ->form([
+                    ->schema([
                         // pilihan sumber tabel
                         Select::make('source')
                             ->label('Ambil Dari')
@@ -161,9 +169,9 @@ class ParticipantsRelationManager extends RelationManager implements HasShieldPe
             ])
             ->description('Data peserta dapat diimport dari excel, dan database. Bisa juga ditambahkan secara manual')
             ->columns(self::getDynamicColumns())
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make()
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make()
                     ->label('Hapus')
                     ->modalHeading('Hapus Data')
                     ->modalDescription('Apakah kamu yakin ingin menghapus peserta ini ?')
@@ -175,14 +183,14 @@ class ParticipantsRelationManager extends RelationManager implements HasShieldPe
     
     protected static function getDynamicColumns(): array
     {
-        /** @var \App\Models\Event $event */
+        /** @var Event $event */
         $snapshot = json_decode(request()->components[0]['snapshot'] ?? '{}');
         $eventId  = data_get($snapshot, 'data.ownerRecord.1.key');
         $event    = Event::find($eventId);
 
         // Kolom default yg ingin selalu ditampilkan
         $columns = [
-            Tables\Columns\TextColumn::make('rfid_tag')->label('RFID Tag')
+            TextColumn::make('rfid_tag')->label('RFID Tag')
                 ->sortable()
                 ->searchable(),
         ];
@@ -195,12 +203,12 @@ class ParticipantsRelationManager extends RelationManager implements HasShieldPe
 
             // Menampilkan data_json->$field
             if($config['type'] !== 'boolean') {
-                $columns[] = Tables\Columns\TextColumn::make("data_json.{$field}")
+                $columns[] = TextColumn::make("data_json.{$field}")
                     ->label($label)
                     ->sortable()
                     ->searchable($searchable);
             } else {
-                $columns[] = Tables\Columns\ToggleColumn::make("data_json.{$field}")
+                $columns[] = ToggleColumn::make("data_json.{$field}")
                     ->label($label)
                     ->sortable()
                     ->searchable($searchable);

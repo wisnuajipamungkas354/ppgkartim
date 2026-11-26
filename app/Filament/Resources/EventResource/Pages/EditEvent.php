@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\EventResource\Pages;
 
+use Filament\Actions\ViewAction;
+use Filament\Actions\DeleteAction;
 use App\Filament\Resources\EventResource;
 use App\Models\Event;
 use Filament\Actions;
@@ -71,8 +73,8 @@ class EditEvent extends EditRecord
 
     {
         return [
-            Actions\ViewAction::make(),
-            Actions\DeleteAction::make()
+            ViewAction::make(),
+            DeleteAction::make()
             ->label('Hapus')
                 ->modalHeading('Hapus Data Event')
                 ->modalDescription('Apakah kamu yakin ingin menghapus event ini ?')

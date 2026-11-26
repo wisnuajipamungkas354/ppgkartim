@@ -2,6 +2,18 @@
 
 namespace App\Filament\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Grid;
+use Filament\Forms\Components\Hidden;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Actions\EditAction;
+use Filament\Actions\Action;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use App\Filament\Resources\PjpReportResource\Pages\ListPjpReports;
+use App\Filament\Resources\PjpReportResource\Pages\CreatePjpReport;
+use App\Filament\Resources\PjpReportResource\Pages\EditPjpReport;
 use App\Filament\Resources\PjpReportResource\Pages;
 use App\Filament\Resources\PjpReportResource\RelationManagers;
 use App\Helpers\AccessHelper;
@@ -13,14 +25,11 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Filament\Forms;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Grid;
 use Filament\Forms\Components\MorphToSelect;
 use Filament\Forms\Components\Repeater;
-use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -33,17 +42,17 @@ class PjpReportResource extends Resource
 
     protected static ?string $model = PjpReport::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-document-text';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-document-text';
 
-    protected static ?string $navigationGroup = 'Laporan';
+    protected static string | \UnitEnum | null $navigationGroup = 'Laporan';
 
     protected static ?string $navigationLabel = 'Laporan PJP';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
 
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 // --- BAGIAN II.a: KEGIATAN RUTIN ---
                 Section::make('I.a Kegiatan Rutin')
                     ->description('Laporan kegiatan rutin bulanan berdasarkan jenjang/kelas')
@@ -74,7 +83,7 @@ class PjpReportResource extends Resource
                                             ->placeholder('Keterangan singkat'),
 
                                         // Hidden field untuk menandai ini kegiatan rutin saat simpan
-                                        Forms\Components\Hidden::make('jenis_kegiatan')
+                                        Hidden::make('jenis_kegiatan')
                                             ->default('rutin'),
                                     ]),
                             ])
@@ -127,7 +136,7 @@ class PjpReportResource extends Resource
                                             ->directory('pjp-khusus'),
 
                                         // Hidden field untuk menandai ini kegiatan khusus
-                                        Forms\Components\Hidden::make('jenis_kegiatan')
+                                        Hidden::make('jenis_kegiatan')
                                             ->default('khusus'),
                                     ]),
                             ])
@@ -143,7 +152,7 @@ class PjpReportResource extends Resource
                         Repeater::make('musyawaroh_rutin')
                             ->relationship('musyawaroh')
                             ->schema([
-                                Forms\Components\Grid::make(3) // Membagi baris agar ringkas
+                                Grid::make(3) // Membagi baris agar ringkas
                                     ->schema([
                                         // Field Kategori dibuat readonly/disabled agar user tidak mengubah nama musyawaroh rutinnya
                                         TextInput::make('judul_musyawaroh')
@@ -197,9 +206,9 @@ class PjpReportResource extends Resource
                             ->relationship('pengurus')
                             ->label('Pengurus PJP')
                             ->schema([
-                                Forms\Components\Grid::make(3) // Membagi baris agar ringkas
+                                Grid::make(3) // Membagi baris agar ringkas
                                     ->schema([
-                                        Forms\Components\Hidden::make('kategori_pengurus'),
+                                        Hidden::make('kategori_pengurus'),
 
                                         TextInput::make('nm_dapukan')
                                             ->label('Nama Dapukan')
@@ -239,9 +248,9 @@ class PjpReportResource extends Resource
                             ->label('Pengurus 5 Unsur')
                             ->relationship('pengurus')
                             ->schema([
-                                Forms\Components\Grid::make(3) // Membagi baris agar ringkas
+                                Grid::make(3) // Membagi baris agar ringkas
                                     ->schema([
-                                        Forms\Components\Hidden::make('kategori_pengurus'),
+                                        Hidden::make('kategori_pengurus'),
 
                                         TextInput::make('nm_dapukan')
                                             ->label('Nama Dapukan')
@@ -294,17 +303,17 @@ class PjpReportResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('pjpSchedule.bulan')
+                TextColumn::make('pjpSchedule.bulan')
                     ->label('Bulan')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('pjpSchedule.tahun')
+                TextColumn::make('pjpSchedule.tahun')
                     ->label('Tahun')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('pjpSchedule.deadline_laporan')
+                TextColumn::make('pjpSchedule.deadline_laporan')
                     ->label('Deadline')
                     ->dateTime('d M Y H:i')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('status')
+                TextColumn::make('status')
                     ->label('Status')
                     ->badge()
                     ->color(fn(string $state) => match ($state) {
@@ -313,11 +322,11 @@ class PjpReportResource extends Resource
                         'TIDAK LAPORAN' => 'danger'
                     })
                     ->searchable(),
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('updated_at')
+                TextColumn::make('updated_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -325,20 +334,20 @@ class PjpReportResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make()
+            ->recordActions([
+                EditAction::make()
                     ->label('Isi Laporan')
                     ->hidden(fn(PjpReport $record) => $record->status === 'SELESAI'),
-                Tables\Actions\Action::make('cetak_laporan')
+                Action::make('cetak_laporan')
                     ->label('PDF')
                     ->icon('heroicon-o-printer')
                     ->url(fn(PjpReport $record) => route('cetak.pjp', $record->id)) // Panggil nama route
                     ->openUrlInNewTab()
                     ->hidden(fn(PjpReport $record) => $record->status !== 'SELESAI'), // Sembunyikan jika belum selesai
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ])
             ->emptyStateHeading('Tidak ada data laporan')
@@ -355,9 +364,9 @@ class PjpReportResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListPjpReports::route('/'),
-            'create' => Pages\CreatePjpReport::route('/create'),
-            'edit' => Pages\EditPjpReport::route('/{record}/edit'),
+            'index' => ListPjpReports::route('/'),
+            'create' => CreatePjpReport::route('/create'),
+            'edit' => EditPjpReport::route('/{record}/edit'),
         ];
     }
 }

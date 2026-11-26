@@ -2,10 +2,25 @@
 
 namespace App\Filament\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Textarea;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Actions\Action;
+use Filament\Actions\EditAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use App\Filament\Resources\FgdSessionResource\Pages\ListFgdSessions;
+use App\Filament\Resources\FgdSessionResource\Pages\CreateFgdSession;
+use App\Filament\Resources\FgdSessionResource\Pages\EditFgdSession;
 use App\Filament\Resources\FgdSessionResource\Pages;
 use App\Models\FgdSession;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -17,35 +32,35 @@ class FgdSessionResource extends Resource
 
     protected static ?string $model = FgdSession::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-users';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-users';
     
-    protected static ?string $navigationGroup = 'FGD Management';
+    protected static string | \UnitEnum | null $navigationGroup = 'FGD Management';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Section::make('Informasi Sesi FGD')
+        return $schema
+            ->components([
+                Section::make('Informasi Sesi FGD')
                     ->schema([
-                        Forms\Components\TextInput::make('name')
+                        TextInput::make('name')
                             ->required()
                             ->label('Nama Sesi FGD')
                             ->maxLength(255),
-                        Forms\Components\DatePicker::make('date')
+                        DatePicker::make('date')
                             ->required()
                             ->label('Tanggal Pelaksanaan'),
-                        Forms\Components\Toggle::make('status')
+                        Toggle::make('status')
                             ->required()
                             ->label('Status Aktif')
                             ->default(true),
                     ]),
 
-                Forms\Components\Section::make('Kelompok FGD')
+                Section::make('Kelompok FGD')
                     ->schema([
-                        Forms\Components\Repeater::make('groups')
+                        Repeater::make('groups')
                             ->relationship()
                             ->schema([
-                                Forms\Components\TextInput::make('name')
+                                TextInput::make('name')
                                     ->required()
                                     ->label('Nama Kelompok (Contoh: Kelompok 1)')
                                     ->maxLength(255),
@@ -55,16 +70,16 @@ class FgdSessionResource extends Resource
                             ->addActionLabel('Tambah Kelompok'),
                     ]),
 
-                Forms\Components\Section::make('Tema Pembahasan FGD')
+                Section::make('Tema Pembahasan FGD')
                     ->schema([
-                        Forms\Components\Repeater::make('themes')
+                        Repeater::make('themes')
                             ->relationship()
                             ->schema([
-                                Forms\Components\TextInput::make('title')
+                                TextInput::make('title')
                                     ->required()
                                     ->label('Judul Tema')
                                     ->maxLength(255),
-                                Forms\Components\Textarea::make('description')
+                                Textarea::make('description')
                                     ->label('Deskripsi Singkat (Opsional)')
                                     ->maxLength(65535),
                             ])
@@ -79,23 +94,23 @@ class FgdSessionResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('name')
+                TextColumn::make('name')
                     ->label('Nama Sesi')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('date')
+                TextColumn::make('date')
                     ->label('Tanggal')
                     ->date()
                     ->sortable(),
-                Tables\Columns\IconColumn::make('status')
+                IconColumn::make('status')
                     ->label('Aktif')
                     ->boolean(),
-                Tables\Columns\TextColumn::make('groups_count')
+                TextColumn::make('groups_count')
                     ->counts('groups')
                     ->label('Jml Kelompok'),
-                Tables\Columns\TextColumn::make('themes_count')
+                TextColumn::make('themes_count')
                     ->counts('themes')
                     ->label('Jml Tema'),
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -103,18 +118,18 @@ class FgdSessionResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\Action::make('pdf')
+            ->recordActions([
+                Action::make('pdf')
                     ->label('Cetak PDF')
                     ->icon('heroicon-o-document-arrow-down')
                     ->color('danger')
-                    ->url(fn (\App\Models\FgdSession $record): string => route('cetak.fgd-session', $record))
+                    ->url(fn (FgdSession $record): string => route('cetak.fgd-session', $record))
                     ->openUrlInNewTab(),
-                Tables\Actions\EditAction::make(),
+                EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -129,9 +144,9 @@ class FgdSessionResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListFgdSessions::route('/'),
-            'create' => Pages\CreateFgdSession::route('/create'),
-            'edit' => Pages\EditFgdSession::route('/{record}/edit'),
+            'index' => ListFgdSessions::route('/'),
+            'create' => CreateFgdSession::route('/create'),
+            'edit' => EditFgdSession::route('/{record}/edit'),
         ];
     }
 }

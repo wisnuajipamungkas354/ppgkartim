@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\DesaResource\Pages;
 
+use Filament\Actions\CreateAction;
 use App\Filament\Resources\DesaResource;
 use Filament\Actions;
 use Filament\Resources\Pages\ManageRecords;
@@ -14,7 +15,7 @@ class ManageDesas extends ManageRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make()
+            CreateAction::make()
                 ->label('Tambah')
                 ->modalHeading('Tambah Desa')
                 ->modalCancelActionLabel('Batal')

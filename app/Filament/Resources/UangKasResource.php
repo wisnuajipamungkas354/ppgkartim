@@ -2,13 +2,25 @@
 
 namespace App\Filament\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use App\Filament\Resources\UangKasResource\Pages\ListUangKas;
+use App\Filament\Resources\UangKasResource\Pages\CreateUangKas;
+use App\Filament\Resources\UangKasResource\Pages\EditUangKas;
 use App\Filament\Resources\UangKasResource\Pages;
 use App\Filament\Resources\UangKasResource\RelationManagers;
 use App\Filament\Resources\UangKasResource\Widgets\KasOverview;
 use App\Models\UangKas;
 use App\Traits\HandlesActiveRolePermission;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Support\Enums\FontWeight;
 use Filament\Tables;
@@ -24,37 +36,37 @@ class UangKasResource extends Resource
 
     protected static ?string $model = UangKas::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-banknotes';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-banknotes';
 
     protected static ?string $navigationLabel = 'Kas';
 
-    protected static ?string $navigationGroup = 'Database';
+    protected static string | \UnitEnum | null $navigationGroup = 'Database';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\DatePicker::make('tgl_transaksi')
+        return $schema
+            ->components([
+                DatePicker::make('tgl_transaksi')
                     ->label('Tanggal')
                     ->default(date('d-m-Y'))
                     ->required(),
-                Forms\Components\TextInput::make('nm_penginput')
+                TextInput::make('nm_penginput')
                     ->label('Nama Penginput')
                     ->placeholder('Masukkan Nama Penginput')
                     ->maxLength(255),
-                Forms\Components\Select::make('jenis_kas')
+                Select::make('jenis_kas')
                     ->label('Jenis Kas')
                     ->options([
                         'PEMASUKAN' => 'Pemasukan',
                         'PENGELUARAN' => 'Pengeluaran'
                     ])
                     ->required(),
-                Forms\Components\TextInput::make('nominal')
+                TextInput::make('nominal')
                     ->prefix('Rp')
                     ->required()
                     ->numeric()
                     ->minValue(1),
-                Forms\Components\Textarea::make('keterangan')
+                Textarea::make('keterangan')
                     ->placeholder('Masukkan Keterangan. Contoh : Snack Musyawaroh')
                     ->required()
                     ->columnSpanFull(),
@@ -65,17 +77,17 @@ class UangKasResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('tgl_transaksi')
+                TextColumn::make('tgl_transaksi')
                     ->label('Tanggal')
                     ->date('d M Y')
                     ->default(date('d-m-Y'))
                     ->sortable(),
-                Tables\Columns\TextColumn::make('nm_penginput')
+                TextColumn::make('nm_penginput')
                     ->label('Penginput')
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('keterangan'),
-                Tables\Columns\TextColumn::make('jenis_kas')
+                TextColumn::make('keterangan'),
+                TextColumn::make('jenis_kas')
                     ->label('Jenis Kas')
                     ->formatStateUsing(fn(string $state) => Str::title($state))
                     ->badge()
@@ -83,7 +95,7 @@ class UangKasResource extends Resource
                         'PEMASUKAN' => 'success',
                         'PENGELUARAN' => 'danger'
                     }),
-                Tables\Columns\TextColumn::make('nominal')
+                TextColumn::make('nominal')
                     ->formatStateUsing(fn(string $state, UangKas $record) => $record->jenis_kas === 'PEMASUKAN' ? '+Rp ' . number_format($state, 0, ',', '.'): '-Rp ' . number_format($state, 0, ',', '.'))
                     ->color(fn(string $state, UangKas $record) => match($record->jenis_kas) {
                         'PEMASUKAN' => 'success',
@@ -92,7 +104,7 @@ class UangKasResource extends Resource
                     ->alignEnd()
                     ->weight(FontWeight::SemiBold)
                     ->sortable(),
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -100,11 +112,11 @@ class UangKasResource extends Resource
             ->filters([
                 Filter::make('filter')
                 ->form([
-                    Forms\Components\DatePicker::make('dari')
+                    DatePicker::make('dari')
                         ->label('Dari'),
-                    Forms\Components\DatePicker::make('sampai')
+                    DatePicker::make('sampai')
                         ->label('Sampai'),
-                    Forms\Components\Select::make('jenis_kas')
+                    Select::make('jenis_kas')
                         ->placeholder('Pilih Jenis Kas')
                         ->options(['PEMASUKAN' => 'Pemasukan', 'PENGELUARAN' => 'Pengeluaran'])
                 ])
@@ -135,21 +147,21 @@ class UangKasResource extends Resource
                     return $indicators;
                 }),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make()
+            ->recordActions([
+                EditAction::make()
                     ->modalHeading('Edit Kas')
                     ->modalSubmitActionLabel('Simpan Perubahan')
                     ->modalCancelActionLabel('Batal'),
-                Tables\Actions\DeleteAction::make()
+                DeleteAction::make()
                     ->label('Hapus')
                     ->modalHeading('Hapus Data')
                     ->modalSubmitActionLabel('Hapus')
                     ->modalDescription('Apakah kamu yakin data kas ini dihapus ?')
                     ->modalCancelActionLabel('Batal')
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ])
             ->emptyStateHeading('Belum ada catatan kas')
@@ -167,9 +179,9 @@ class UangKasResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListUangKas::route('/'),
-            'create' => Pages\CreateUangKas::route('/create'),
-            'edit' => Pages\EditUangKas::route('/{record}/edit'),
+            'index' => ListUangKas::route('/'),
+            'create' => CreateUangKas::route('/create'),
+            'edit' => EditUangKas::route('/{record}/edit'),
         ];
     }
 

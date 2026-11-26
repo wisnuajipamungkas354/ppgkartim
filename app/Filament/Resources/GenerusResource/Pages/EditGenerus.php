@@ -2,6 +2,11 @@
 
 namespace App\Filament\Resources\GenerusResource\Pages;
 
+use Filament\Actions\DeleteAction;
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Fieldset;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Components\Utilities\Get;
 use App\Filament\Resources\GenerusResource;
 use App\Filament\Resources\GenerusResource\Pages\Forms\BaseFormGenerus;
 use App\Filament\Resources\GenerusResource\Pages\Forms\GenerusForm;
@@ -15,12 +20,8 @@ use App\Models\Minat;
 use App\Models\Mubaligh;
 use Carbon\Carbon;
 use Filament\Actions;
-use Filament\Forms\Components\Fieldset;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Form;
-use Filament\Forms\Get;
-use Filament\Forms\Set;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Database\Eloquent\Model;
 
@@ -31,7 +32,7 @@ class EditGenerus extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\DeleteAction::make()
+            DeleteAction::make()
                 ->label('Hapus'),
         ];
     }
@@ -41,9 +42,9 @@ class EditGenerus extends EditRecord
         return route('filament.admin.resources.generuses.index');
     }
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form->schema([
+        return $schema->components([
             Fieldset::make('Jenis Data')
                 ->schema([
                     Select::make('kategori')
@@ -81,9 +82,9 @@ class EditGenerus extends EditRecord
                         ->preload(),
                 ])
                 ->columns(3),
-            FieldSet::make('Data Diri')
+            Fieldset::make('Data Diri')
                 ->schema(fn(Get $get) => GenerusForm::getForms($get)),
-            FieldSet::make('Orang Tua')
+            Fieldset::make('Orang Tua')
                     ->schema([
                     TextInput::make('nm_ayah')
                         ->label('Nama Ayah')
@@ -95,7 +96,7 @@ class EditGenerus extends EditRecord
                         ->label('Nomor HP/WhatsApp Orang Tua')
                         ->placeholder('Masukkan nomor HP/WA'),
                     ]),
-            FieldSet::make('Minat & Bakat')
+            Fieldset::make('Minat & Bakat')
                     ->schema([
                     Select::make('minat_bakat')
                         ->label('Kategori Minat Bakat')

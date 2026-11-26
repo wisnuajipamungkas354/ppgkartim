@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\KelasPpgResource\Pages;
 
+use Filament\Actions\CreateAction;
 use App\Filament\Resources\KelasPpgResource;
 use Filament\Actions;
 use Filament\Resources\Pages\ManageRecords;
@@ -13,7 +14,7 @@ class ManageKelasPpgs extends ManageRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make()
+            CreateAction::make()
                 ->label('Tambah')
                 ->modalHeading('Tambah Kelas')
                 ->modalCancelActionLabel('Batal')

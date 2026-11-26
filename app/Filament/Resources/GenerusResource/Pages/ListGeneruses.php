@@ -2,6 +2,9 @@
 
 namespace App\Filament\Resources\GenerusResource\Pages;
 
+use Filament\Actions\CreateAction;
+use Filament\Actions\ExportAction;
+use Filament\Schemas\Components\Tabs\Tab;
 use App\Filament\Exports\GenerusExporter;
 use App\Filament\Resources\GenerusResource;
 use App\Filament\Resources\GenerusResource\Widgets\CountGenerusTable;
@@ -12,7 +15,6 @@ use Filament\Actions\Exports\Enums\ExportFormat;
 use Filament\Pages\Concerns\ExposesTableToWidgets;
 use Filament\Resources\Pages\ListRecords;
 use Illuminate\Contracts\Support\Htmlable;
-use Filament\Resources\Pages\ListRecords\Tab;
 use Illuminate\Database\Eloquent\Builder;
 
 class ListGeneruses extends ListRecords
@@ -24,11 +26,11 @@ class ListGeneruses extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make()
+            CreateAction::make()
                 ->label('Tambah Data')
                 ->icon('heroicon-o-plus')
                 ->successNotificationMessage('Data berhasil ditambahkan'),
-            Actions\ExportAction::make()
+            ExportAction::make()
                 ->label('Excel')
                 ->exporter(GenerusExporter::class)
                 ->formats([

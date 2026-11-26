@@ -25,12 +25,12 @@ trait ValidateGenerusForm {
                     $data['daerah_id']      = $kelompok->desa->daerah->id ?? null;
                     $data['desa_id']        = $kelompok->desa->id ?? null;
                     $data['kelompok_id']    = $kelompok->id;
-    
+
                 // Jika yang sedang login adalah desa maka fill otomatis daerah dan desanya
                 } elseif (AccessHelper::isDesa()) {
                     $data['desa_id']        = auth()->user()->desa_id;
                     $data['daerah_id']      = Desa::where('id', $data['desa_id'])->value('daerah_id');
-    
+
                 // Jika yang sedang login adalah daerah, maka fill otomatis daerahnya saja
                 } elseif (AccessHelper::isDaerah()) {
                     $data['daerah_id']      = auth()->user()->daerah_id;

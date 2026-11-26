@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\DaerahResource\Pages;
 
+use Filament\Actions\CreateAction;
 use App\Filament\Resources\DaerahResource;
 use App\Models\Daerah;
 use Filament\Actions;
@@ -16,7 +17,7 @@ class ManageDaerahs extends ManageRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make()
+            CreateAction::make()
                 ->label('Tambah')
                 ->modalHeading('Tambah Daerah')
                 ->modalCancelActionLabel('Batal')

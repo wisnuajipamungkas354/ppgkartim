@@ -2,6 +2,12 @@
 
 namespace App\Filament\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use App\Filament\Resources\DaerahResource\Pages\ManageDaerahs;
 use App\Filament\Resources\DaerahResource\Pages;
 use App\Filament\Resources\DaerahResource\RelationManagers;
 use App\Helpers\AccessHelper;
@@ -9,7 +15,6 @@ use App\Models\Daerah;
 use App\Traits\HandlesActiveRolePermission;
 use Filament\Forms;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Form;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -25,17 +30,17 @@ class DaerahResource extends Resource
 
     protected static ?string $model = Daerah::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-building-office-2';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-building-office-2';
 
     protected static ?string $navigationLabel = 'Daerah';
 
-    protected static ?string $navigationGroup = 'Manajemen Wilayah';
+    protected static string | \UnitEnum | null $navigationGroup = 'Manajemen Wilayah';
 
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 TextInput::make('nm_daerah')
                     ->label('Nama Daerah')
                     ->required(),
@@ -59,9 +64,9 @@ class DaerahResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make()
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make()
                     ->label('Hapus')
                     ->modalHeading('Hapus Data')
                     ->modalDescription('Menghapus daerah, berarti menghapus semua data desa, kelompok, generus, dan hal-hal lain yang berkaitan dengannya. Apakah kamu yakin ?')
@@ -69,9 +74,9 @@ class DaerahResource extends Resource
                     ->modalCancelActionLabel('Batal')
                     ->successNotification(fn(Notification $notification) => $notification->title('Dihapus')),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -79,7 +84,7 @@ class DaerahResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ManageDaerahs::route('/'),
+            'index' => ManageDaerahs::route('/'),
         ];
     }
 }

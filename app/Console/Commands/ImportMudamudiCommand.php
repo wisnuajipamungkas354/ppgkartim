@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use Exception;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -154,7 +155,7 @@ class ImportMudamudiCommand extends Command
                 $this->warn("Dilewati (karena nama kosong/tidak valid): {$skippedCount} data.");
             }
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
             $bar->finish();
             $this->newLine(2);

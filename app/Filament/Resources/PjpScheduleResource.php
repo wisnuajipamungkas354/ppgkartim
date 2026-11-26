@@ -2,6 +2,15 @@
 
 namespace App\Filament\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Actions\Action;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use App\Filament\Resources\PjpScheduleResource\Pages\ManagePjpSchedules;
 use App\Filament\Resources\PjpScheduleResource\Pages;
 use App\Filament\Resources\PjpScheduleResource\RelationManagers;
 use App\Helpers\AccessHelper;
@@ -11,10 +20,8 @@ use Filament\Forms;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Repeater;
-use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -27,16 +34,16 @@ class PjpScheduleResource extends Resource
 
     protected static ?string $model = PjpSchedule::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-inbox-stack';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-inbox-stack';
 
-    protected static ?string $navigationGroup = 'Laporan';
+    protected static string | \UnitEnum | null $navigationGroup = 'Laporan';
 
     protected static ?string $navigationLabel = 'Monitoring';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 Section::make('Informasi Jadwal')
                     ->schema([
                         Select::make('bulan')
@@ -84,7 +91,7 @@ class PjpScheduleResource extends Resource
                                     ->label('Judul Musyawarah'),
                             )
                             ->default(function () {
-                                $latest = \App\Models\PjpSchedule::getLatestForCurrentUser();
+                                $latest = PjpSchedule::getLatestForCurrentUser();
                                 $newData = $latest?->toArray();
 
                                 return $newData['list_laporan']['musyawaroh_kelompok'] ?? [
@@ -109,7 +116,7 @@ class PjpScheduleResource extends Resource
                             )
                             ->default(function () {
 
-                                $latest = \App\Models\PjpSchedule::getLatestForCurrentUser();
+                                $latest = PjpSchedule::getLatestForCurrentUser();
                                 $newData = $latest?->toArray();
 
                                 return $newData['list_laporan']['kegiatan_kelompok'] ?? [
@@ -135,7 +142,7 @@ class PjpScheduleResource extends Resource
                             )
                             ->default(function () {
 
-                                $latest = \App\Models\PjpSchedule::getLatestForCurrentUser();
+                                $latest = PjpSchedule::getLatestForCurrentUser();
                                 $newData = $latest?->toArray();
 
                                 return $newData['list_laporan']['pengurus_pjp_kelompok'] ?? [
@@ -157,7 +164,7 @@ class PjpScheduleResource extends Resource
                                     ->required()
                             )
                             ->default(function () {
-                                $latest = \App\Models\PjpSchedule::getLatestForCurrentUser();
+                                $latest = PjpSchedule::getLatestForCurrentUser();
                                 $newData = $latest?->toArray();
 
                                 return $newData['list_laporan']['pengurus_lima_unsur_kelompok'] ?? [
@@ -182,7 +189,7 @@ class PjpScheduleResource extends Resource
                             )
                             ->default(function () {
 
-                                $latest = \App\Models\PjpSchedule::getLatestForCurrentUser();
+                                $latest = PjpSchedule::getLatestForCurrentUser();
                                 $newData = $latest?->toArray();
 
                                 return $newData['list_laporan']['kegiatan_tambahan'] ?? [];
@@ -204,7 +211,7 @@ class PjpScheduleResource extends Resource
                                     ->label('Judul Musyawarah'),
                             )
                             ->default(function () {
-                                $latest = \App\Models\PjpSchedule::getLatestForCurrentUser();
+                                $latest = PjpSchedule::getLatestForCurrentUser();
                                 $newData = $latest?->toArray();
 
                                 return $newData['list_laporan']['musyawaroh_desa'] ?? [
@@ -226,7 +233,7 @@ class PjpScheduleResource extends Resource
                             )
                             ->default(function () {
 
-                                $latest = \App\Models\PjpSchedule::getLatestForCurrentUser();
+                                $latest = PjpSchedule::getLatestForCurrentUser();
                                 $newData = $latest?->toArray();
 
                                 return $newData['list_laporan']['kegiatan_desa'] ?? [
@@ -245,7 +252,7 @@ class PjpScheduleResource extends Resource
                             )
                             ->default(function () {
 
-                                $latest = \App\Models\PjpSchedule::getLatestForCurrentUser();
+                                $latest = PjpSchedule::getLatestForCurrentUser();
                                 $newData = $latest?->toArray();
                                 return $newData['list_laporan']['pengurus_pjp_desa'] ?? [
                                     'Pembina',
@@ -265,14 +272,14 @@ class PjpScheduleResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('bulan')
+                TextColumn::make('bulan')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('tahun')
+                TextColumn::make('tahun')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('deadline_laporan')
+                TextColumn::make('deadline_laporan')
                     ->dateTime('d M Y H:i')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('status')
+                TextColumn::make('status')
                     ->label('Status')
                     ->badge()
                     ->color(fn(string $state) => match ($state) {
@@ -281,11 +288,11 @@ class PjpScheduleResource extends Resource
                         'DITUTUP' => 'DANGER'
                     })
                     ->sortable(),
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('updated_at')
+                TextColumn::make('updated_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -293,8 +300,8 @@ class PjpScheduleResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\Action::make('share')
+            ->recordActions([
+                Action::make('share')
                     ->label('Share')
                     ->icon('heroicon-o-share')
                     ->color('success')
@@ -336,11 +343,11 @@ class PjpScheduleResource extends Resource
 
                         return redirect()->away($url);
                     }),
-                Tables\Actions\EditAction::make()
+                EditAction::make()
                     ->label('Edit')
                     ->modalHeading('Edit Jadwal Laporan PJP')
                     ->modalSubmitActionLabel('Simpan Perubahan')
-                    ->mountUsing(function(Form $form, PjpSchedule $pjpSchedule) {
+                    ->mountUsing(function(Schema $schema, PjpSchedule $pjpSchedule) {
                         $newData = $pjpSchedule->toArray();
 
                         if(AccessHelper::isDaerah()) {
@@ -357,7 +364,7 @@ class PjpScheduleResource extends Resource
                         unset($newData['created_at']);
                         unset($newData['updated_at']);
                         
-                        $form->fill($newData);
+                        $schema->fill($newData);
                     })
                     ->action(function (array $data, PjpSchedule $pjpSchedule) {
                         $data['status'] = 'DIBUKA';
@@ -383,7 +390,7 @@ class PjpScheduleResource extends Resource
                         $pjpSchedule->update($data);
                     })
                     ->hidden(fn($record) => $record->is_closed === 1),
-                Tables\Actions\DeleteAction::make()
+                DeleteAction::make()
                     ->label('Hapus')
                     ->modalHeading('Hapus')
                     ->modalDescription('Apakah kamu yakin akan menghapus data ini?')
@@ -392,9 +399,9 @@ class PjpScheduleResource extends Resource
                     ->successNotificationTitle('Berhasil dihapus!')
                     ->hidden(fn($record) => $record->is_closed === 1),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ])
             ->emptyStateHeading('Tidak ada data');
@@ -408,7 +415,7 @@ class PjpScheduleResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ManagePjpSchedules::route('/'),
+            'index' => ManagePjpSchedules::route('/'),
         ];
     }
 }

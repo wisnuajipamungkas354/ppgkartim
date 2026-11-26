@@ -2,18 +2,17 @@
 
 namespace App\Filament\Pages\Auth;
 
+use Filament\Schemas\Components\Component;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Actions\Action;
-use Filament\Forms\Components\Component;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Get;
-use Filament\Pages\Auth\EditProfile as AuthEditProfile;
 use Filament\Pages\Page;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Js;
 use Illuminate\Validation\Rules\Password;
 
-class EditProfile extends AuthEditProfile
+class EditProfile extends \Filament\Auth\Pages\EditProfile
 {
     public static function getLabel(): string
     {

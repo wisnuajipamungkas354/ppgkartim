@@ -2,16 +2,16 @@
 
 namespace App\Filament\Pages\Auth;
 
+use Filament\Schemas\Components\Component;
+use Filament\Auth\Http\Responses\Contracts\LoginResponse;
 use DanHarrin\LivewireRateLimiting\Exceptions\TooManyRequestsException;
-use Filament\Pages\Auth\Login as BaseLogin;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Component;
-use Filament\Http\Responses\Auth\Contracts\LoginResponse;
 use Filament\Models\Contracts\FilamentUser;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\HtmlString;
 use Illuminate\Validation\ValidationException;
+use Filament\Auth\Pages\Login as BaseLogin;
 
 class Login extends BaseLogin
 {
@@ -19,7 +19,7 @@ class Login extends BaseLogin
     protected static string $layout = 'filament.layouts.auth-login';
 
     // View kustom — hanya berisi konten form + brand panel
-    protected static string $view = 'filament.pages.auth.login';
+    protected string $view = 'filament.pages.auth.login';
 
     public function mount(): void
     {
@@ -58,7 +58,7 @@ class Login extends BaseLogin
         
         if (
             ($user instanceof FilamentUser) &&
-            (! $user->canAccessPanel(Filament::getCurrentPanel()))
+            (! $user->canAccessPanel(Filament::getCurrentOrDefaultPanel()))
         ) {
             Filament::auth()->logout();
 

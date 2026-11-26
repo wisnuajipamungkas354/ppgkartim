@@ -15,10 +15,10 @@ class SwitchRole extends Page
 {
     use HandlesPermissionPage;
 
-    protected static ?string $navigationIcon = 'heroicon-o-arrow-path';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-arrow-path';
     protected static ?string $title = 'Pilih Peran';
     protected static ?string $routeName = 'filament.pages.switch-role';
-    protected static string $view = 'filament.pages.switch-role';
+    protected string $view = 'filament.pages.switch-role';
 
     public $roles;
     public $activeRole;

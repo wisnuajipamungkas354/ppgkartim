@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\UangKasResource\Pages;
 
+use Filament\Actions\DeleteAction;
 use App\Filament\Resources\UangKasResource;
 use Filament\Actions;
 use Filament\Resources\Pages\EditRecord;
@@ -15,7 +16,7 @@ class EditUangKas extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\DeleteAction::make()
+            DeleteAction::make()
                 ->label('Hapus'),
         ];
     }

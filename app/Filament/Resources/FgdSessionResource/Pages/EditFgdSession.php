@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\FgdSessionResource\Pages;
 
+use Filament\Actions\DeleteAction;
 use App\Filament\Resources\FgdSessionResource;
 use Filament\Actions;
 use Filament\Resources\Pages\EditRecord;
@@ -13,7 +14,7 @@ class EditFgdSession extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\DeleteAction::make(),
+            DeleteAction::make(),
         ];
     }
 }

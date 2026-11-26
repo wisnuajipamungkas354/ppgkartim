@@ -2,6 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\FgdSession;
+use App\Models\FgdNote;
+use Illuminate\Support\Str;
+use Carbon\Carbon;
+use App\Models\Generus;
 use App\Models\Event;
 use App\Models\EventParticipant;
 use App\Models\PjpReport;
@@ -26,8 +31,8 @@ class ExportPdfController extends Controller
         12 => 'Desember'
     ];
 
-    public function laporanFgdPdf(\App\Models\FgdSession $session) {
-        $notes = \App\Models\FgdNote::whereHas('group', function ($query) use ($session) {
+    public function laporanFgdPdf(FgdSession $session) {
+        $notes = FgdNote::whereHas('group', function ($query) use ($session) {
                 $query->where('fgd_session_id', $session->id);
             })
             ->with(['group', 'theme'])
@@ -46,7 +51,7 @@ class ExportPdfController extends Controller
             'logoPpg' => $logoPpg,
         ])->setPaper('a4', 'landscape');
 
-        return $pdf->stream('Laporan_FGD_' . \Illuminate\Support\Str::slug($session->name) . '.pdf');
+        return $pdf->stream('Laporan_FGD_' . Str::slug($session->name) . '.pdf');
     }
 
     public function rekapPresensiPdf(Event $event) {
@@ -61,7 +66,7 @@ class ExportPdfController extends Controller
         if ($event->event_type === 'single') {
             $allSessions[] = [
                 'label' => 'Sesi Tunggal',
-                'start' => \Carbon\Carbon::parse($event->date . ' ' . $event->start_time)
+                'start' => Carbon::parse($event->date . ' ' . $event->start_time)
             ];
         } else {
             foreach ($event->sessions ?? [] as $day) {
@@ -69,13 +74,13 @@ class ExportPdfController extends Controller
                     foreach ($day['sesi'] as $sesi) {
                         $allSessions[] = [
                             'label' => $sesi['label'] ?? 'Sesi Unknown',
-                            'start' => \Carbon\Carbon::parse(($day['date'] ?? '') . ' ' . ($sesi['start_time'] ?? '00:00:00'))
+                            'start' => Carbon::parse(($day['date'] ?? '') . ' ' . ($sesi['start_time'] ?? '00:00:00'))
                         ];
                     }
                 } else { // multi_session
                     $allSessions[] = [
                         'label' => $day['label'] ?? 'Sesi Unknown',
-                        'start' => \Carbon\Carbon::parse($event->date . ' ' . ($day['start_time'] ?? '00:00:00'))
+                        'start' => Carbon::parse($event->date . ' ' . ($day['start_time'] ?? '00:00:00'))
                     ];
                 }
             }
@@ -85,13 +90,13 @@ class ExportPdfController extends Controller
         if (empty($allSessions)) {
             $allSessions[] = [
                 'label' => 'Sesi Tunggal',
-                'start' => \Carbon\Carbon::now() // Fallback
+                'start' => Carbon::now() // Fallback
             ];
         }
 
         $headerTime = '';
         if ($event->event_type === 'single') {
-            $headerTime = 'Jam ' . \Carbon\Carbon::parse($event->start_time)->format('H:i') . ' s/d ' . \Carbon\Carbon::parse($event->end_time)->format('H:i');
+            $headerTime = 'Jam ' . Carbon::parse($event->start_time)->format('H:i') . ' s/d ' . Carbon::parse($event->end_time)->format('H:i');
         } else {
             $headerTime = 'Semua Sesi';
         }
@@ -111,8 +116,8 @@ class ExportPdfController extends Controller
         }
 
         sort($dates);
-        $startDate = \Carbon\Carbon::parse($dates[0])->locale('id');
-        $endDate = \Carbon\Carbon::parse(end($dates))->locale('id');
+        $startDate = Carbon::parse($dates[0])->locale('id');
+        $endDate = Carbon::parse(end($dates))->locale('id');
 
         if ($startDate->isSameDay($endDate)) {
             $headerDate = $startDate->translatedFormat('d F Y');
@@ -142,7 +147,7 @@ class ExportPdfController extends Controller
         $reportableId = $getData->reportable_id;
         $namaLaporan = $isKelompok ? $getData->reportable->nm_kelompok : $getData->reportable->nm_desa;
 
-        $generusCounts = \App\Models\Generus::whereHas('insan', function($q) use ($isKelompok, $reportableId) {
+        $generusCounts = Generus::whereHas('insan', function($q) use ($isKelompok, $reportableId) {
             if ($isKelompok) {
                 $q->where('kelompok_id', $reportableId);
             } else {

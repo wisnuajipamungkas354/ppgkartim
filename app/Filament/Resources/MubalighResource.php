@@ -2,12 +2,23 @@
 
 namespace App\Filament\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Toggle;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use App\Filament\Resources\MubalighResource\Pages\ListMubalighs;
+use App\Filament\Resources\MubalighResource\Pages\CreateMubaligh;
+use App\Filament\Resources\MubalighResource\Pages\EditMubaligh;
 use App\Filament\Resources\MubalighResource\Pages;
 use App\Filament\Resources\MubalighResource\RelationManagers;
 use App\Models\Mubaligh;
 use App\Traits\HandlesActiveRolePermission;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -20,36 +31,36 @@ class MubalighResource extends Resource
     
     protected static ?string $model = Mubaligh::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-rectangle-stack';
 
     protected static ?string $navigationLabel = 'Mubaligh';
 
-    protected static ?string $navigationGroup = 'Database';
+    protected static string | \UnitEnum | null $navigationGroup = 'Database';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\TextInput::make('insan_id')
+        return $schema
+            ->components([
+                TextInput::make('insan_id')
                     ->required()
                     ->numeric(),
-                Forms\Components\TextInput::make('kategori')
+                TextInput::make('kategori')
                     ->required(),
-                Forms\Components\TextInput::make('tingkatan_tugas'),
-                Forms\Components\TextInput::make('asal_pondok')
+                TextInput::make('tingkatan_tugas'),
+                TextInput::make('asal_pondok')
                     ->required()
                     ->maxLength(255),
-                Forms\Components\TextInput::make('tugasan_ke')
+                TextInput::make('tugasan_ke')
                     ->numeric(),
-                Forms\Components\DatePicker::make('tgl_mulai_tugas'),
-                Forms\Components\DatePicker::make('tgl_selesai_tugas'),
-                Forms\Components\Toggle::make('selesai_tugas'),
-                Forms\Components\TextInput::make('jml_tugas')
+                DatePicker::make('tgl_mulai_tugas'),
+                DatePicker::make('tgl_selesai_tugas'),
+                Toggle::make('selesai_tugas'),
+                TextInput::make('jml_tugas')
                     ->numeric(),
-                Forms\Components\TextInput::make('lama_tugas')
+                TextInput::make('lama_tugas')
                     ->maxLength(255),
-                Forms\Components\Toggle::make('aktif_mengajar'),
-                Forms\Components\TextInput::make('konfirmasi_kesiapan_tugas')
+                Toggle::make('aktif_mengajar'),
+                TextInput::make('konfirmasi_kesiapan_tugas')
                     ->maxLength(255),
             ]);
     }
@@ -58,30 +69,30 @@ class MubalighResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('insan.kelompok.nm_kelompok')
+                TextColumn::make('insan.kelompok.nm_kelompok')
                     ->label('Kelompok')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('insan.nama')
+                TextColumn::make('insan.nama')
                     ->label('Nama Lengkap')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('kategori'),
-                Tables\Columns\TextColumn::make('asal_pondok')
+                TextColumn::make('kategori'),
+                TextColumn::make('asal_pondok')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('insan.perkawinan')
+                TextColumn::make('insan.perkawinan')
                     ->label('Status')
                     ->searchable(),
             ])
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make()
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make()
                     ->label('Hapus'),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -96,9 +107,9 @@ class MubalighResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListMubalighs::route('/'),
-            'create' => Pages\CreateMubaligh::route('/create'),
-            'edit' => Pages\EditMubaligh::route('/{record}/edit'),
+            'index' => ListMubalighs::route('/'),
+            'create' => CreateMubaligh::route('/create'),
+            'edit' => EditMubaligh::route('/{record}/edit'),
         ];
     }
 }

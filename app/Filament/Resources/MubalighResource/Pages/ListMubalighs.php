@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\MubalighResource\Pages;
 
+use Filament\Actions\CreateAction;
 use App\Filament\Resources\MubalighResource;
 use Filament\Actions;
 use Filament\Resources\Pages\ListRecords;
@@ -14,7 +15,7 @@ class ListMubalighs extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make()
+            CreateAction::make()
                 ->label('Tambah Data')
                 ->icon('heroicon-o-plus')
                 ->successNotificationMessage('Data berhasil ditambahkan'),

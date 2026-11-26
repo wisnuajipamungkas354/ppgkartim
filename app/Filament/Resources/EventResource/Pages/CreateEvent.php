@@ -2,6 +2,9 @@
 
 namespace App\Filament\Resources\EventResource\Pages;
 
+use Throwable;
+use Illuminate\Support\Facades\Log;
+use Exception;
 use App\Filament\Resources\EventResource;
 use Filament\Actions;
 use Filament\Notifications\Notification;
@@ -56,8 +59,8 @@ class CreateEvent extends CreateRecord
             unset($data['days'], $data['start_time'], $data['end_time']);
 
             return static::getModel()::create($data);
-        } catch(\Throwable $e) {
-            \Illuminate\Support\Facades\Log::error('CreateEvent error: ' . $e->getMessage(), ['trace' => $e->getTraceAsString()]);
+        } catch(Throwable $e) {
+            Log::error('CreateEvent error: ' . $e->getMessage(), ['trace' => $e->getTraceAsString()]);
 
             Notification::make('failed')
                 ->title('Gagal menambahkan data event')
@@ -65,7 +68,7 @@ class CreateEvent extends CreateRecord
                 ->danger()
                 ->send();
 
-            throw new \Exception("Gagal menyimpan record: " . $e->getMessage(), 500);
+            throw new Exception("Gagal menyimpan record: " . $e->getMessage(), 500);
         }
 
     }

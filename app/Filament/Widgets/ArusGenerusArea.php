@@ -15,10 +15,10 @@ class ArusGenerusArea extends ChartWidget
     protected static ?int $sort = 4;
     protected static ?string $defaultFilter = '5';
 
-    protected static ?string $maxHeight = '18rem';
+    protected ?string $maxHeight = '18rem';
     protected int | string | array $columnSpan = 'full';
     
-    protected static ?string $heading = 'Arus Generus';
+    protected ?string $heading = 'Arus Generus';
 
     protected function getFilters(): ?array
     {

@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Event;
 
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Action;
 use App\Models\Attendance;
 use App\Models\Event;
 use App\Models\EventParticipant;
@@ -11,7 +13,6 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Notifications\Notification;
-use Filament\Tables\Actions\Action;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
@@ -23,6 +24,7 @@ use Livewire\Component;
 
 class RekapPresensi extends Component implements HasForms, HasTable
 {  
+    use InteractsWithActions;
     use InteractsWithTable, InteractsWithForms;
 
     public Event $event;
@@ -98,7 +100,7 @@ class RekapPresensi extends Component implements HasForms, HasTable
                 $selectedSession = $this->getTableFilterState('session_label')['value'] ?? null;
                 
                 return $query->orderBy(
-                    \App\Models\Attendance::select('check_in_at')
+                    Attendance::select('check_in_at')
                         ->whereColumn('attendances.participant_id', 'event_participants.id')
                         ->when($selectedSession, fn($q) => $q->where('session_label', $selectedSession))
                         ->orderBy('check_in_at', 'asc')
@@ -240,7 +242,7 @@ class RekapPresensi extends Component implements HasForms, HasTable
                             }
                         }
 
-                        $dbSessions = \App\Models\Attendance::where('event_id', $this->event->id)
+                        $dbSessions = Attendance::where('event_id', $this->event->id)
                             ->whereNotNull('session_label')
                             ->where('session_label', '!=', '')
                             ->distinct()
@@ -259,7 +261,7 @@ class RekapPresensi extends Component implements HasForms, HasTable
                         // The session_label state is used by the Kehadiran filter and table columns.
                     })
             ], $this->getTableFilters()))
-            ->actions([
+            ->recordActions([
                 Action::make('delete')
                     ->label('Reset')
                     ->action(fn(EventParticipant $record) => Attendance::where('participant_id', $record->id)->delete())
@@ -380,8 +382,8 @@ class RekapPresensi extends Component implements HasForms, HasTable
         $timeStr = '';
 
         if ($this->event->event_type === 'single') {
-            $dateStr = \Carbon\Carbon::parse($this->event->date)->locale('id')->translatedFormat('d F Y');
-            $timeStr = \Carbon\Carbon::parse($this->event->start_time)->format('H:i') . ' s/d ' . \Carbon\Carbon::parse($this->event->end_time)->format('H:i');
+            $dateStr = Carbon::parse($this->event->date)->locale('id')->translatedFormat('d F Y');
+            $timeStr = Carbon::parse($this->event->start_time)->format('H:i') . ' s/d ' . Carbon::parse($this->event->end_time)->format('H:i');
         } else {
             $found = false;
             
@@ -391,16 +393,16 @@ class RekapPresensi extends Component implements HasForms, HasTable
                     if (isset($day['sesi'])) { // multi_day
                         foreach ($day['sesi'] as $sesi) {
                             if ($sesi['label'] === $selectedSession) {
-                                $dateStr = \Carbon\Carbon::parse($day['date'] ?? now())->locale('id')->translatedFormat('d F Y');
-                                $timeStr = \Carbon\Carbon::parse($sesi['start_time'])->format('H:i') . ' s/d ' . \Carbon\Carbon::parse($sesi['end_time'])->format('H:i');
+                                $dateStr = Carbon::parse($day['date'] ?? now())->locale('id')->translatedFormat('d F Y');
+                                $timeStr = Carbon::parse($sesi['start_time'])->format('H:i') . ' s/d ' . Carbon::parse($sesi['end_time'])->format('H:i');
                                 $found = true;
                                 break 2;
                             }
                         }
                     } else { // multi_session
                         if ($day['label'] === $selectedSession) {
-                            $dateStr = \Carbon\Carbon::parse($this->event->date ?? now())->locale('id')->translatedFormat('d F Y');
-                            $timeStr = \Carbon\Carbon::parse($day['start_time'])->format('H:i') . ' s/d ' . \Carbon\Carbon::parse($day['end_time'])->format('H:i');
+                            $dateStr = Carbon::parse($this->event->date ?? now())->locale('id')->translatedFormat('d F Y');
+                            $timeStr = Carbon::parse($day['start_time'])->format('H:i') . ' s/d ' . Carbon::parse($day['end_time'])->format('H:i');
                             $found = true;
                             break;
                         }
@@ -418,14 +420,14 @@ class RekapPresensi extends Component implements HasForms, HasTable
                         }
                     }
                 }
-                
+
                 if (empty($dates)) {
                     $dates[] = $this->event->date ?? now()->toDateString();
                 }
 
                 sort($dates);
-                $startDate = \Carbon\Carbon::parse($dates[0])->locale('id');
-                $endDate = \Carbon\Carbon::parse(end($dates))->locale('id');
+                $startDate = Carbon::parse($dates[0])->locale('id');
+                $endDate = Carbon::parse(end($dates))->locale('id');
 
                 if ($startDate->isSameDay($endDate)) {
                     $dateStr = $startDate->translatedFormat('d F Y');

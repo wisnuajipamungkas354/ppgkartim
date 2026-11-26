@@ -2,13 +2,14 @@
 
 namespace App\Filament\Resources\GenerusResource\Pages;
 
+use Filament\Actions\EditAction;
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
 use App\Filament\Resources\GenerusResource;
 use App\Filament\Resources\GenerusResource\Pages\Views\ViewsGenerus;
 use App\Models\Generus;
 use Filament\Actions;
-use Filament\Infolists\Components\Section;
 use Filament\Infolists\Components\TextEntry;
-use Filament\Infolists\Infolist;
 use Filament\Resources\Pages\ViewRecord;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Str;
@@ -29,16 +30,16 @@ class ViewGenerus extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\EditAction::make()
+            EditAction::make()
                 ->label('Edit')
                 ->icon('heroicon-o-pencil-square'),
         ];
     }
 
-    public function infolist(Infolist $infolist): Infolist
+    public function infolist(Schema $schema): Schema
     {
-        return $infolist
-        ->schema([
+        return $schema
+        ->components([
             Section::make('Sambung')
             ->schema([
                 TextEntry::make('insan.daerah.nm_daerah')

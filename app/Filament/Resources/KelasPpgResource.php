@@ -2,12 +2,19 @@
 
 namespace App\Filament\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Forms\Components\TextInput;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use App\Filament\Resources\KelasPpgResource\Pages\ManageKelasPpgs;
 use App\Filament\Resources\KelasPpgResource\Pages;
 use App\Filament\Resources\KelasPpgResource\RelationManagers;
 use App\Models\KelasPpg;
 use App\Traits\HandlesActiveRolePermission;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -21,17 +28,17 @@ class KelasPpgResource extends Resource
 
     protected static ?string $model = KelasPpg::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-rectangle-stack';
 
     protected static ?string $navigationLabel = 'Kelas PPG';
 
-    protected static ?string $navigationGroup = 'Manajemen List';
+    protected static string | \UnitEnum | null $navigationGroup = 'Manajemen List';
     
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\TextInput::make('nm_kelas')
+        return $schema
+            ->components([
+                TextInput::make('nm_kelas')
                     ->label('Nama Kelas')
                     ->required()
                     ->maxLength(255),
@@ -42,15 +49,15 @@ class KelasPpgResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('id'),
-                Tables\Columns\TextColumn::make('nm_kelas')
+                TextColumn::make('id'),
+                TextColumn::make('nm_kelas')
                     ->label('Nama Kelas')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('updated_at')
+                TextColumn::make('updated_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -58,9 +65,9 @@ class KelasPpgResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make()
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make()
                     ->label('Hapus')
                     ->modalHeading('Hapus Data')
                     ->modalDescription('Apakah kamu yakin ingin menghapus kelas ini ?')
@@ -68,9 +75,9 @@ class KelasPpgResource extends Resource
                     ->modalCancelActionLabel('Batal')
                     ->successNotification(fn(Notification $notification) => $notification->title('Dihapus')),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -78,7 +85,7 @@ class KelasPpgResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ManageKelasPpgs::route('/'),
+            'index' => ManageKelasPpgs::route('/'),
         ];
     }
 }

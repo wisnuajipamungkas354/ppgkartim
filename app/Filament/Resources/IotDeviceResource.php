@@ -2,12 +2,25 @@
 
 namespace App\Filament\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Illuminate\Support\Str;
+use Filament\Forms\Components\Toggle;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ToggleColumn;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use App\Filament\Resources\IotDeviceResource\Pages\ListIotDevices;
+use App\Filament\Resources\IotDeviceResource\Pages\CreateIotDevice;
+use App\Filament\Resources\IotDeviceResource\Pages\EditIotDevice;
 use App\Filament\Resources\IotDeviceResource\Pages;
 use App\Filament\Resources\IotDeviceResource\RelationManagers;
 use App\Models\IotDevice;
 use App\Traits\HandlesActiveRolePermission;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -20,34 +33,34 @@ class IotDeviceResource extends Resource
 
     protected static ?string $model = IotDevice::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-cpu-chip';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-cpu-chip';
     
-    protected static ?string $navigationGroup = 'Master Data';
+    protected static string | \UnitEnum | null $navigationGroup = 'Master Data';
     
     protected static ?string $navigationLabel = 'IoT Devices';
     
     protected static ?string $modelLabel = 'IoT Device';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Select::make('user_id')
+        return $schema
+            ->components([
+                Select::make('user_id')
                     ->relationship('user', 'name')
                     ->label('Pemilik Device (User)')
                     ->searchable()
                     ->required(),
-                Forms\Components\TextInput::make('name')
+                TextInput::make('name')
                     ->label('Nama Device')
                     ->required(),
-                Forms\Components\TextInput::make('api_token')
+                TextInput::make('api_token')
                     ->label('API Token')
-                    ->default(fn () => \Illuminate\Support\Str::random(40))
+                    ->default(fn () => Str::random(40))
                     ->required()
                     ->unique(ignoreRecord: true)
                     ->readOnly()
                     ->helperText('Token ini digunakan untuk autentikasi API pada ESP32. Copy token ini.'),
-                Forms\Components\Toggle::make('is_active')
+                Toggle::make('is_active')
                     ->label('Status Aktif')
                     ->default(true),
             ]);
@@ -57,30 +70,30 @@ class IotDeviceResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('name')
+                TextColumn::make('name')
                     ->label('Nama Device')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('user.name')
+                TextColumn::make('user.name')
                     ->label('Pemilik')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('api_token')
+                TextColumn::make('api_token')
                     ->label('API Token')
                     ->copyable()
                     ->copyMessage('Token berhasil disalin')
                     ->limit(15),
-                Tables\Columns\ToggleColumn::make('is_active')
+                ToggleColumn::make('is_active')
                     ->label('Aktif'),
             ])
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -95,9 +108,9 @@ class IotDeviceResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListIotDevices::route('/'),
-            'create' => Pages\CreateIotDevice::route('/create'),
-            'edit' => Pages\EditIotDevice::route('/{record}/edit'),
+            'index' => ListIotDevices::route('/'),
+            'create' => CreateIotDevice::route('/create'),
+            'edit' => EditIotDevice::route('/{record}/edit'),
         ];
     }
 }

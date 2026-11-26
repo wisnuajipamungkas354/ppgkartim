@@ -2,6 +2,12 @@
 
 namespace App\Filament\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use App\Filament\Resources\KelompokResource\Pages\ManageKelompoks;
 use App\Filament\Resources\KelompokResource\Pages;
 use App\Filament\Resources\KelompokResource\RelationManagers;
 use App\Helpers\AccessHelper;
@@ -11,7 +17,6 @@ use App\Traits\HandlesActiveRolePermission;
 use Filament\Forms;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Form;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -26,16 +31,16 @@ class KelompokResource extends Resource
 
     protected static ?string $model = Kelompok::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-home-modern';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-home-modern';
 
     protected static ?string $navigationLabel = 'Kelompok';
 
-    protected static ?string $navigationGroup = 'Manajemen Wilayah';
+    protected static string | \UnitEnum | null $navigationGroup = 'Manajemen Wilayah';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 TextInput::make('nm_kelompok')
                     ->label('Nama Kelompok')
                     ->placeholder('Masukkan nama kelompok')
@@ -66,9 +71,9 @@ class KelompokResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make()
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make()
                 ->label('Hapus')
                     ->modalHeading('Hapus Data')
                     ->modalDescription('Apakah kamu yakin ingin menghapus kelompok ini ?')
@@ -76,9 +81,9 @@ class KelompokResource extends Resource
                     ->modalCancelActionLabel('Batal')
                     ->successNotification(fn(Notification $notification) => $notification->title('Dihapus')),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -91,7 +96,7 @@ class KelompokResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ManageKelompoks::route('/'),
+            'index' => ManageKelompoks::route('/'),
         ];
     }
 }

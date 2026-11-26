@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use Exception;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\IotDevice;
@@ -57,7 +58,7 @@ class IotAttendanceController extends Controller
      */
     private function getSessionTimeBounds($sesi, $fallbackDate)
     {
-        $sessionDate = \Carbon\Carbon::parse($sesi['date'] ?? $fallbackDate)->format('Y-m-d');
+        $sessionDate = Carbon::parse($sesi['date'] ?? $fallbackDate)->format('Y-m-d');
         
         $startTimeStr = is_object($sesi['start_time']) ? $sesi['start_time']->format('H:i') : $sesi['start_time'];
         $endTimeStr = is_object($sesi['end_time']) ? $sesi['end_time']->format('H:i') : $sesi['end_time'];
@@ -102,15 +103,15 @@ class IotAttendanceController extends Controller
 
             foreach ($eventSessions as $sesi) {
                 [$start, $end, $sessionDate] = $this->getSessionTimeBounds($sesi, $todayStr);
-                
+
                 // Jika sesi ini dijadwalkan pada hari ini
                 if ($start && $end && $sessionDate === $todayStr) {
                     $currentEvent = $event;
-                    
+
                     // Hitung batas validasi (sudah dikurangi open_attendance_before)
                     $validStart = $start->copy()->subMinutes($event->open_attendance_before ?? 30);
                     $validEnd = $end->copy(); // Sesi ditutup TEPAT pada jam selesai sesi
-                    
+
                     $todaySessions[] = [
                         'session_date' => $sessionDate,
                         'session_label' => $sesi['label'] ?? 'Unknown Session',
@@ -237,7 +238,7 @@ class IotAttendanceController extends Controller
             try {
                 // Parse timestamp dari alat dengan timezone yang sama
                 $scannedAt = Carbon::parse($scannedAtStr, 'Asia/Jakarta');
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 $scannedAt = Carbon::now('Asia/Jakarta');
             }
 

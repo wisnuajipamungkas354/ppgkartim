@@ -2,6 +2,12 @@
 
 namespace App\Livewire;
 
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\RichEditor;
 use App\Models\FgdGroup;
 use App\Models\FgdNote;
 use App\Models\FgdSession;
@@ -9,11 +15,11 @@ use App\Models\FgdTheme;
 use Filament\Forms;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
-use Filament\Forms\Form;
 use Livewire\Component;
 
 class FgdCai extends Component implements HasForms
 {
+    use InteractsWithActions;
     use InteractsWithForms;
 
     public $sessions = [];
@@ -86,34 +92,34 @@ class FgdCai extends Component implements HasForms
         }
     }
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Section::make('INFORMASI NOTULIS')
+        return $schema
+            ->components([
+                Section::make('INFORMASI NOTULIS')
                     ->schema([
-                        Forms\Components\Placeholder::make('sesi_fgd')
+                        Placeholder::make('sesi_fgd')
                             ->label('Sesi FGD')
                             ->content(fn () => collect($this->themes)->firstWhere('id', $this->activeThemeId)?->title ?? '-'),
-                        Forms\Components\TextInput::make('notulis_name')
+                        TextInput::make('notulis_name')
                             ->label('Nama Notulis / Pengisi (Opsional)')
                             ->placeholder('Contoh: Ahmad F...'),
                     ])->columns(2),
 
-                Forms\Components\Section::make('PROBLEM - PENYEBAB - SOLUSI')
+                Section::make('PROBLEM - PENYEBAB - SOLUSI')
                     ->schema([
-                        Forms\Components\RichEditor::make('problem')->label('Problem')->placeholder('Tuliskan problem utama...'),
-                        Forms\Components\RichEditor::make('penyebab')->label('Penyebab')->placeholder('Tuliskan akar penyebab...'),
-                        Forms\Components\RichEditor::make('solusi')->label('Solusi')->placeholder('Tuliskan usulan solusi...'),
+                        RichEditor::make('problem')->label('Problem')->placeholder('Tuliskan problem utama...'),
+                        RichEditor::make('penyebab')->label('Penyebab')->placeholder('Tuliskan akar penyebab...'),
+                        RichEditor::make('solusi')->label('Solusi')->placeholder('Tuliskan usulan solusi...'),
                     ])->columns(1),
 
-                Forms\Components\Section::make('ACTION PLAN')
+                Section::make('ACTION PLAN')
                     ->schema([
-                        Forms\Components\RichEditor::make('ap_deskripsi')->label('Deskripsi')->placeholder('Tuliskan deskripsi action plan...'),
-                        Forms\Components\RichEditor::make('ap_nama_kegiatan')->label('Nama Kegiatan')->placeholder('Tuliskan nama kegiatan...'),
-                        Forms\Components\RichEditor::make('ap_peserta')->label('Peserta')->placeholder('Tuliskan siapa saja pesertanya...'),
-                        Forms\Components\RichEditor::make('ap_waktu')->label('Waktu')->placeholder('Tuliskan target waktu pelaksanaan...'),
-                        Forms\Components\RichEditor::make('ap_dana')->label('Dana')->placeholder('Tuliskan rincian kebutuhan dana...'),
+                        RichEditor::make('ap_deskripsi')->label('Deskripsi')->placeholder('Tuliskan deskripsi action plan...'),
+                        RichEditor::make('ap_nama_kegiatan')->label('Nama Kegiatan')->placeholder('Tuliskan nama kegiatan...'),
+                        RichEditor::make('ap_peserta')->label('Peserta')->placeholder('Tuliskan siapa saja pesertanya...'),
+                        RichEditor::make('ap_waktu')->label('Waktu')->placeholder('Tuliskan target waktu pelaksanaan...'),
+                        RichEditor::make('ap_dana')->label('Dana')->placeholder('Tuliskan rincian kebutuhan dana...'),
                     ])->columns(1),
             ])
             ->statePath('data');

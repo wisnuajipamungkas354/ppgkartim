@@ -2,6 +2,13 @@
 
 namespace App\Livewire\Forms;
 
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Wizard;
+use Filament\Schemas\Components\Wizard\Step;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
+use Throwable;
 use App\Filament\Resources\GenerusResource\Pages\Forms\GenerusForm;
 use App\Helpers\AccessHelper;
 use App\Models\Daerah;
@@ -16,14 +23,10 @@ use App\Models\Mubaligh;
 use Carbon\Carbon;
 use Livewire\Component;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Wizard;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Forms;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Form;
-use Filament\Forms\Get;
-use Filament\Forms\Set;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Log;
@@ -35,6 +38,7 @@ use Illuminate\Support\Str;
 
 class RegistrasiGenerusForm extends Component implements HasForms
 {
+    use InteractsWithActions;
     use InteractsWithForms, ValidateGenerusForm;
 
     public ?array $data = [];
@@ -44,14 +48,14 @@ class RegistrasiGenerusForm extends Component implements HasForms
         $this->form->fill();
     }
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 Wizard::make([
-                    Wizard\Step::make('Jenis Data')
+                    Step::make('Jenis Data')
                         ->schema([
-                            Forms\Components\Select::make('kategori')
+                            Select::make('kategori')
                                 ->label('Kategori Generus')
                                 ->options([
                                     'PAUD' => 'Paud/TK',
@@ -62,7 +66,7 @@ class RegistrasiGenerusForm extends Component implements HasForms
                                 ])
                                 ->required()
                         ]),
-                    Wizard\Step::make('Data Diri')
+                    Step::make('Data Diri')
                         ->afterValidation(function () {
                             $data = $this->data;
                             $validated = Insan::query()->where('nama', $data['nama'])->where('jk', $data['jk'])->where('tgl_lahir', $data['tgl_lahir'])->first();
@@ -79,41 +83,41 @@ class RegistrasiGenerusForm extends Component implements HasForms
                             }
                         })
                         ->schema(fn(Get $get) => GenerusForm::getForms($get)),
-                    Wizard\Step::make('Sambung')
+                    Step::make('Sambung')
                         ->schema([
-                            Forms\Components\Select::make('daerah_id')
+                            Select::make('daerah_id')
                                 ->label('Daerah')
                                 ->options(fn() => Daerah::query()->pluck('nm_daerah', 'id'))
                                 ->afterStateUpdated(fn(Set $set) => $set('desa_id', null))
                                 ->required()
                                 ->live()
                                 ->preload(),
-                            Forms\Components\Select::make('desa_id')
+                            Select::make('desa_id')
                                 ->label('Desa')
                                 ->options(fn(Get $get) => Desa::query()->where('daerah_id', $get('daerah_id'))->pluck('nm_desa', 'id'))
                                 ->required()
                                 ->live()
                                 ->preload(),
-                            Forms\Components\Select::make('kelompok_id')
+                            Select::make('kelompok_id')
                                 ->label('Kelompok')
                                 ->options(fn(Get $get) => Kelompok::where('desa_id', $get('desa_id'))->pluck('nm_kelompok', 'id'))
                                 ->required()
                                 ->live()
                                 ->preload(),
                         ]),
-                    Wizard\Step::make('Orang Tua')
+                    Step::make('Orang Tua')
                         ->schema([
-                            Forms\Components\TextInput::make('nm_ayah')
+                            TextInput::make('nm_ayah')
                                 ->label('Nama Ayah')
                                 ->placeholder('Masukkan nama ayah'),
-                            Forms\Components\TextInput::make('nm_ibu')
+                            TextInput::make('nm_ibu')
                                 ->label('Nama Ibu')
                                 ->placeholder('Masukkan nama ibu'),
-                            Forms\Components\TextInput::make('no_hp_wali')
+                            TextInput::make('no_hp_wali')
                                 ->label('Nomor HP/WhatsApp Orang Tua')
                                 ->placeholder('Masukkan nomor HP/WA'),
                         ]),
-                    Wizard\Step::make('Minat & Bakat')
+                    Step::make('Minat & Bakat')
                         ->schema([
                             Select::make('minat_bakat')
                                 ->label('Minat & Bakat')
@@ -223,7 +227,7 @@ class RegistrasiGenerusForm extends Component implements HasForms
                 ->color('success')
                 ->seconds(10)
                 ->send();
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             // Log error jika perlu
             Log::error('Gagal simpan data generus: ' . $e->getMessage(), [
                 'trace' => $e->getTraceAsString(),

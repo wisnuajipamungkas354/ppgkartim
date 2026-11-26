@@ -12,9 +12,9 @@ class KategoriGenerusPie extends ChartWidget
     use HandlesPermissionWidget;
 
     protected static ?int $sort = 3;
-    protected static ?string $maxHeight = '20rem';
+    protected ?string $maxHeight = '20rem';
 
-    protected static ?string $heading = 'Kategori';
+    protected ?string $heading = 'Kategori';
 
     protected function getData(): array
     {

@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\UangKasResource\Pages;
 
+use Filament\Actions\CreateAction;
+use Filament\Actions\ExportAction;
 use App\Filament\Exports\UangKasExporter;
 use App\Filament\Resources\UangKasResource;
 use App\Filament\Resources\UangKasResource\Widgets\KasOverview;
@@ -19,10 +21,10 @@ class ListUangKas extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make()
+            CreateAction::make()
                 ->label('Tambah Data')
                 ->icon('heroicon-o-plus'),
-            Actions\ExportAction::make()
+            ExportAction::make()
                 ->label('Excel')
                 ->exporter(UangKasExporter::class)
                 ->formats([

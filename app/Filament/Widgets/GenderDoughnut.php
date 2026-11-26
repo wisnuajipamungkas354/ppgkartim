@@ -12,9 +12,9 @@ class GenderDoughnut extends ChartWidget
     use HandlesPermissionWidget;
 
     protected static ?int $sort = 2;
-    protected static ?string $maxHeight = '20rem';
+    protected ?string $maxHeight = '20rem';
 
-    protected static ?string $heading = 'Jenis Kelamin';
+    protected ?string $heading = 'Jenis Kelamin';
 
     protected function getData(): array
     {

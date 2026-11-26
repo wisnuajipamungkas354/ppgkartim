@@ -2,6 +2,11 @@
 
 namespace App\Filament\Pages;
 
+use Filament\Actions\Action;
+use Filament\Schemas\Components\Fieldset;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Actions\ForceDeleteAction;
 use App\Filament\Resources\GenerusResource\Pages\Forms\GenerusForm;
 use App\Models\Daerah;
 use App\Models\Desa;
@@ -12,11 +17,8 @@ use App\Models\Kelompok;
 use App\Models\Minat;
 use App\Traits\HandlesPermissionPage;
 use Carbon\Carbon;
-use Filament\Forms\Components\Fieldset;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Get;
-use Filament\Forms\Set;
 use Filament\Pages\Page;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
@@ -24,22 +26,20 @@ use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Builder;
-use Filament\Tables\Actions\Action;
 use Filament\Notifications\Notification;
-use Filament\Tables\Actions\ForceDeleteAction;
 use App\Helpers\AccessHelper;
 
 class Registrasi extends Page implements HasTable
 {
     use HandlesPermissionPage, InteractsWithTable;
 
-    protected static ?string $navigationIcon = 'heroicon-o-document-text';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-document-text';
 
-    protected static string $view = 'filament.pages.registrasi';
+    protected string $view = 'filament.pages.registrasi';
 
     protected static ?string $navigationLabel = 'Registrasi Data';
 
-    protected static ?string $navigationGroup = 'Database';
+    protected static string | \UnitEnum | null $navigationGroup = 'Database';
 
     protected static ?string $title = 'Registrasi';
 
@@ -75,12 +75,12 @@ class Registrasi extends Page implements HasTable
                     ->limit(30)
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
-            ->actions([
+            ->recordActions([
                 Action::make('approve')
                     ->label('Approve')
                     ->color('success')
                     ->icon('heroicon-m-check')
-                    ->form([
+                    ->schema([
                         Fieldset::make('Jenis Data')
                             ->schema([
                                 Select::make('kategori')
@@ -119,9 +119,9 @@ class Registrasi extends Page implements HasTable
                                     ->preload(),
                             ])
                             ->columns(3),
-                        FieldSet::make('Data Diri')
+                        Fieldset::make('Data Diri')
                             ->schema(fn(Get $get) => GenerusForm::getForms($get)),
-                        FieldSet::make('Orang Tua')
+                        Fieldset::make('Orang Tua')
                              ->schema([
                                 TextInput::make('nm_ayah')
                                     ->label('Nama Ayah')
@@ -133,7 +133,7 @@ class Registrasi extends Page implements HasTable
                                     ->label('Nomor HP/WhatsApp Orang Tua')
                                     ->placeholder('Masukkan nomor HP/WA'),
                              ]),
-                        FieldSet::make('Minat & Bakat')
+                        Fieldset::make('Minat & Bakat')
                              ->schema([
                                 Select::make('minat_bakat')
                                     ->label('Kategori Minat Bakat')

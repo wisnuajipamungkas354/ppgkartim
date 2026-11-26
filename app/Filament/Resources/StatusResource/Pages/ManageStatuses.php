@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\StatusResource\Pages;
 
+use Filament\Actions\CreateAction;
 use App\Filament\Resources\StatusResource;
 use Filament\Actions;
 use Filament\Resources\Pages\ManageRecords;
@@ -14,7 +15,7 @@ class ManageStatuses extends ManageRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make()
+            CreateAction::make()
                 ->label('Tambah')
                 ->modalHeading('Tambah Status')
                 ->modalCancelActionLabel('Batal')

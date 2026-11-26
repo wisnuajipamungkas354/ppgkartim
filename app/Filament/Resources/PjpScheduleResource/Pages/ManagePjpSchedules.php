@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\PjpScheduleResource\Pages;
 
+use Filament\Actions\CreateAction;
 use App\Filament\Resources\PjpScheduleResource;
 use App\Models\Desa;
 use App\Models\PjpSchedule;
@@ -16,7 +17,7 @@ class ManagePjpSchedules extends ManageRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make()
+            CreateAction::make()
                 ->label('Buat Jadwal')
                 ->icon('heroicon-o-plus')
                 ->createAnother(false)
@@ -42,7 +43,7 @@ class ManagePjpSchedules extends ManageRecords
                     $listDesa = Desa::where('daerah_id', $user->userable_id)->get();
                     foreach ($listDesa as $desa) {
                         $scheduleDesa = [
-                            'scheduleable_type' => \App\Models\Desa::class,
+                            'scheduleable_type' => Desa::class,
                             'scheduleable_id' => $desa->id,
                             'bulan' => $data['bulan'],
                             'tahun' => $data['tahun'],

@@ -43,7 +43,9 @@
 
     <style>
         /* ── Reset & Base ── */
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
 
         :root {
             --em-50: #ecfdf5; --em-100: #d1fae5; --em-200: #a7f3d0;
@@ -57,6 +59,8 @@
         }
 
         html, body {
+            margin: 0;
+            padding: 0;
             min-height: 100vh;
             font-family: var(--ppg);
         }

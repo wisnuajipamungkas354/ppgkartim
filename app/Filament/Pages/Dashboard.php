@@ -13,7 +13,7 @@ class Dashboard extends \Filament\Pages\Dashboard
 {
     use HasFiltersForm;
 
-    public function getColumns(): int | string | array
+    public function getColumns(): int|array
     {
         return [
             'md' => 3,

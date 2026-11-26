@@ -227,6 +227,41 @@
         transition: color .2s; font-family: var(--ppg);
     }
     .ppg-back:hover { color: var(--em-600); }
+
+    /* Paksa warna teks form login menjadi gelap */
+    .ppg-form .fi-fo-field-label,
+    .ppg-form .fi-fo-field-label-content {
+        color: #334155 !important;
+    }
+
+    .ppg-form input,
+    .ppg-form input.fi-input {
+        color: #1e293b !important;
+        -webkit-text-fill-color: #1e293b !important;
+        caret-color: #1e293b !important;
+    }
+
+    .ppg-form input::placeholder {
+        color: #94a3b8 !important;
+        -webkit-text-fill-color: #94a3b8 !important;
+    }
+
+    .ppg-form .fi-fo-field-label-required-mark {
+        color: #ef4444 !important;
+    }
+
+    .ppg-form input,
+    .ppg-form input.fi-input {
+        background-color: #f8fafc !important;
+        color: #1e293b !important;
+        border-color: #cbd5e1 !important;
+        -webkit-text-fill-color: #1e293b !important;
+    }
+
+    .ppg-form input:focus {
+        border-color: #10b981 !important;
+        box-shadow: 0 0 0 3px rgb(16 185 129 / 15%) !important;
+    }
 </style>
 @endpush
 
@@ -290,14 +325,13 @@
     {{-- Form Filament --}}
     {{ \Filament\Support\Facades\FilamentView::renderHook(\Filament\View\PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE, scopes: $this->getRenderHookScopes()) }}
 
-    <x-filament-panels::form id="form" wire:submit="authenticate">
+    <form id="form" wire:submit="authenticate">
         {{ $this->form }}
 
-        <x-filament-panels::form.actions
-            :actions="$this->getCachedFormActions()"
-            :full-width="$this->hasFullWidthFormActions()"
-        />
-    </x-filament-panels::form>
+        <x-filament::button type="submit" class="w-full mt-3">
+            Masuk
+        </x-filament::button>
+    </form>
 
     {{ \Filament\Support\Facades\FilamentView::renderHook(\Filament\View\PanelsRenderHook::AUTH_LOGIN_FORM_AFTER, scopes: $this->getRenderHookScopes()) }}
 

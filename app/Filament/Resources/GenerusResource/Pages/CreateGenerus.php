@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\GenerusResource\Pages;
 
+use Filament\Resources\Pages\CreateRecord\Concerns\HasWizard;
 use App\Filament\Resources\GenerusResource;
 use App\Filament\Resources\GenerusResource\Pages\Forms\BaseFormGenerus;
 use App\Helpers\AccessHelper;
@@ -25,7 +26,7 @@ use SebastianBergmann\Type\FalseType;
 
 class CreateGenerus extends CreateRecord
 {
-    use CreateRecord\Concerns\HasWizard, ValidateGenerusForm;
+    use HasWizard, ValidateGenerusForm;
 
     protected static string $resource = GenerusResource::class;
 

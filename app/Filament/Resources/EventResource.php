@@ -2,6 +2,21 @@
 
 namespace App\Filament\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Fieldset;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Forms\Components\Toggle;
+use Filament\Tables\Table;
+use Filament\Actions\Action;
+use Filament\Actions\ViewAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use App\Filament\Resources\EventResource\Pages\ListEvents;
+use App\Filament\Resources\EventResource\Pages\CreateEvent;
+use App\Filament\Resources\EventResource\Pages\EditEvent;
 use App\Filament\Resources\EventResource\Pages;
 use App\Filament\Resources\EventResource\RelationManagers\ParticipantsRelationManager;
 use App\Helpers\RolePermission;
@@ -10,10 +25,8 @@ use App\Models\EventParticipant;
 use App\Traits\HandlesActiveRolePermission;
 use App\Traits\HandlesPermissionRelationManagers;
 use Filament\Forms;
-use Filament\Forms\Components\Grid;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Repeater;
-use Filament\Forms\Components\Section;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\TimePicker;
@@ -25,8 +38,6 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Notifications\Notification;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Storage;
-use Filament\Forms\Get;
-use Filament\Forms\Set;
 use Illuminate\Support\Str;
 
 class EventResource extends Resource
@@ -34,7 +45,7 @@ class EventResource extends Resource
     use HandlesActiveRolePermission;
 
     protected static ?string $model = Event::class;
-    protected static ?string $navigationIcon = 'heroicon-o-calendar';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-calendar';
     protected static ?string $navigationLabel = 'Event';
 
     public static function getRecordIdentifier(): string
@@ -42,7 +53,7 @@ class EventResource extends Resource
         return 'id'; // nama kolom primary key
     }
     
-    public static function form(Forms\Form $form): Forms\Form
+    public static function form(Schema $schema): Schema
     {
         $timeList = [
             '01:00','01:15','01:30','01:45',
@@ -58,8 +69,8 @@ class EventResource extends Resource
             '11:00','11:15','11:30','11:45',
             '08:00','08:15','08:30','08:45',
         ];
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 Section::make('Informasi Acara')
                     ->schema([
                         Grid::make(2)
@@ -108,9 +119,9 @@ class EventResource extends Resource
                                     ->visible(fn (Get $get) => ($get('event_type') ?? 'single') === 'single'),
                             ]),
                         
-                        Forms\Components\Fieldset::make('Pengaturan Presensi')
+                        Fieldset::make('Pengaturan Presensi')
                             ->schema([
-                                Forms\Components\Select::make('open_attendance_before')
+                                Select::make('open_attendance_before')
                                     ->label('Presensi Dibuka (Sebelum Acara)')
                                     ->options([
                                         5 => '5 Menit Sebelum Acara',
@@ -122,7 +133,7 @@ class EventResource extends Resource
                                     ->default(30)
                                     ->required(),
                                 
-                                Forms\Components\Select::make('late_tolerance')
+                                Select::make('late_tolerance')
                                     ->label('Toleransi Keterlambatan (Setelah Mulai)')
                                     ->options([
                                         5 => '5 Menit',
@@ -141,15 +152,15 @@ class EventResource extends Resource
                             Repeater::make('sessions')
                                 ->label('Sesi Kegiatan')
                                 ->schema([
-                                    Forms\Components\TextInput::make('label')
+                                    TextInput::make('label')
                                         ->label('Nama Sesi')
                                         ->placeholder('Contoh: Sesi Pagi')
                                         ->required(),
-                                    Forms\Components\TimePicker::make('start_time')
+                                    TimePicker::make('start_time')
                                         ->label('Waktu Mulai')
                                         ->seconds(false)
                                         ->required(),
-                                    Forms\Components\TimePicker::make('end_time')
+                                    TimePicker::make('end_time')
                                         ->label('Waktu Selesai')
                                         ->seconds(false)
                                         ->required(),
@@ -166,22 +177,22 @@ class EventResource extends Resource
                             Repeater::make('days')
                                 ->label('Hari Kegiatan')
                                 ->schema([
-                                    Forms\Components\DatePicker::make('date')
+                                    DatePicker::make('date')
                                         ->label('Tanggal')
                                         ->required()
                                         ->columnSpanFull(),
                                     Repeater::make('sesi')
                                         ->label('Sesi')
                                         ->schema([
-                                            Forms\Components\TextInput::make('label')
+                                            TextInput::make('label')
                                                 ->label('Nama Sesi')
                                                 ->placeholder('Contoh: Sesi Pagi')
                                                 ->required(),
-                                            Forms\Components\TimePicker::make('start_time')
+                                            TimePicker::make('start_time')
                                                 ->label('Waktu Mulai')
                                                 ->seconds(false)
                                                 ->required(),
-                                            Forms\Components\TimePicker::make('end_time')
+                                            TimePicker::make('end_time')
                                                 ->label('Waktu Selesai')
                                                 ->seconds(false)
                                                 ->required(),
@@ -203,7 +214,7 @@ class EventResource extends Resource
                         Repeater::make('column_config')
                             ->label('Konfigurasi Kolom Peserta')
                             ->schema([
-                                Forms\Components\TextInput::make('label')
+                                TextInput::make('label')
                                     ->label('Judul Kolom')
                                     ->placeholder('Contoh : Nama Lengkap')
                                     ->required()
@@ -211,7 +222,7 @@ class EventResource extends Resource
                                     ->afterStateUpdated(function (Set $set, ?string $state) {
                                         $set('field', Str::snake($state ?? ''));
                                     }),
-                                Forms\Components\TextInput::make('field')
+                                TextInput::make('field')
                                     ->label('Nama Kolom')
                                     ->placeholder('Contoh : nama_lengkap')
                                     ->required()
@@ -221,7 +232,7 @@ class EventResource extends Resource
                                     ))
                                     ->rules(['regex:/^[a-z][a-z0-9_]*$/'])
                                     ->validationMessages(['regex' => 'Hanya boleh huruf kecil, angka, dan underscore (_).']),
-                                Forms\Components\Select::make('type')
+                                Select::make('type')
                                     ->label('Tipe Kolom')
                                     ->options([
                                         'string' => 'Tulisan/Teks',
@@ -231,18 +242,18 @@ class EventResource extends Resource
                                     ])
                                     ->live()
                                     ->required(),
-                                Forms\Components\Repeater::make('options')
+                                Repeater::make('options')
                                     ->label('Buat Pilihan')
-                                    ->simple(Forms\Components\TextInput::make('option_name')
+                                    ->simple(TextInput::make('option_name')
                                             ->label('Nama Pilihan')
                                             ->required())
                                     ->visible(fn(Get $get) => $get('type') === 'select'),
-                                Forms\Components\Toggle::make('searchable')
+                                Toggle::make('searchable')
                                     ->label('Dapat dicari ?'),
-                                Forms\Components\Toggle::make('filterable')
+                                Toggle::make('filterable')
                                     ->label('Dapat difilter ?')
                                     ->visible(fn(Get $get) => $get('type') === 'select'),
-                                Forms\Components\Toggle::make('hidden')
+                                Toggle::make('hidden')
                                     ->label('Sembunyikan kolom secara default ?'),
                         ])
                         ->columns(3)
@@ -271,7 +282,7 @@ class EventResource extends Resource
             ]);
     }
 
-    public static function table(Tables\Table $table): Tables\Table
+    public static function table(Table $table): Table
     {
         return $table
             ->columns([
@@ -295,8 +306,8 @@ class EventResource extends Resource
 
             ])
             ->filters([])
-            ->actions([
-                Tables\Actions\Action::make('qr-download')
+            ->recordActions([
+                Action::make('qr-download')
                 ->label('QR-Code')
                 ->url(function(Event $record): string {
                     $path = 'public/events/qr-images/'. $record->id . '.png';
@@ -306,7 +317,7 @@ class EventResource extends Resource
                 ->extraAttributes(fn(Event $record) => ['download' => $record->name])
                 ->icon('heroicon-s-qr-code')
                 ->color('info'),
-                Tables\Actions\Action::make('duplikat')
+                Action::make('duplikat')
                     ->label('Duplikat')
                     ->action(function(Event $record) {
                         $newEvent = Event::create([
@@ -334,10 +345,10 @@ class EventResource extends Resource
                         }
                     })
                     ->successNotification(fn(Notification $notification) => $notification->title('Berhasil di Duplikat')),
-                Tables\Actions\ViewAction::make()
+                ViewAction::make()
                     ->label('Detail'),
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make()
+                EditAction::make(),
+                DeleteAction::make()
                     ->label('Hapus')
                     ->modalHeading('Hapus Data Event')
                     ->modalDescription('Apakah kamu yakin ingin menghapus event ini ?')
@@ -367,9 +378,9 @@ class EventResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListEvents::route('/'),
-            'create' => Pages\CreateEvent::route('/create'),
-            'edit'   => Pages\EditEvent::route('/{record}/edit'),
+            'index'  => ListEvents::route('/'),
+            'create' => CreateEvent::route('/create'),
+            'edit'   => EditEvent::route('/{record}/edit'),
         ];
     }
 }

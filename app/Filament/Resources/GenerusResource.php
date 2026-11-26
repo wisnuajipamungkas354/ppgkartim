@@ -2,6 +2,21 @@
 
 namespace App\Filament\Resources;
 
+use App\Helpers\AccessHelper;
+use Filament\Forms\Components\TextInput;
+use Filament\Actions\Action;
+use Filament\Actions\ViewAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Forms\Components\Select;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Actions\RestoreAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use App\Filament\Resources\GenerusResource\Pages\ListGeneruses;
+use App\Filament\Resources\GenerusResource\Pages\CreateGenerus;
+use App\Filament\Resources\GenerusResource\Pages\ViewGenerus;
+use App\Filament\Resources\GenerusResource\Pages\EditGenerus;
 use App\Filament\Resources\GenerusResource\Pages;
 use BezhanSalleh\FilamentShield\Contracts\HasShieldPermissions;
 use App\Models\Desa;
@@ -10,7 +25,6 @@ use App\Models\Generus;
 use App\Models\Status;
 use App\Models\Insan;
 use Filament\Forms;
-use Filament\Forms\Get;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
@@ -19,7 +33,6 @@ use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Builder;
 use App\Traits\HandlesActiveRolePermission;
 use Filament\Notifications\Notification;
-use Filament\Tables\Actions\Action;
 use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\Indicator;
@@ -31,11 +44,11 @@ class GenerusResource extends Resource implements HasShieldPermissions
 
     protected static ?string $model = Generus::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-academic-cap';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-academic-cap';
 
     protected static ?string $navigationLabel = 'Generus';
 
-    protected static ?string $navigationGroup = 'Database';
+    protected static string | \UnitEnum | null $navigationGroup = 'Database';
 
     public static function getPermissionPrefixes(): array
     {
@@ -103,7 +116,7 @@ class GenerusResource extends Resource implements HasShieldPermissions
                     ->label('Desa')
                     ->relationship('insan.desa', 'nm_desa')
                     ->multiple()
-                    ->visible(fn() => \App\Helpers\AccessHelper::isDaerah()),
+                    ->visible(fn() => AccessHelper::isDaerah()),
                 SelectFilter::make('insan.kelompok')
                     ->label('Kelompok')
                     ->relationship('insan.kelompok', 'nm_kelompok')
@@ -159,11 +172,11 @@ class GenerusResource extends Resource implements HasShieldPermissions
                 Filter::make('range_usia')
                     ->label('Range Usia')
                     ->form([
-                        Forms\Components\TextInput::make('start')
+                        TextInput::make('start')
                             ->label('Batas Awal Usia')
                             ->numeric()
                             ->placeholder('Masukkan Angka'),
-                        Forms\Components\TextInput::make('until')
+                        TextInput::make('until')
                             ->label('Batas Akhir Usia')
                             ->numeric()
                             ->placeholder('Masukkan Angka'),
@@ -207,19 +220,19 @@ class GenerusResource extends Resource implements HasShieldPermissions
                     ->button()
                     ->label('Filter'),
             )
-            ->actions([
-                Tables\Actions\ViewAction::make()
+            ->recordActions([
+                ViewAction::make()
                     ->label('Detail'),
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make()
+                EditAction::make(),
+                DeleteAction::make()
                     ->label('Hapus')
                     ->icon('heroicon-s-trash')
                     ->color('danger')
                     ->requiresConfirmation()
                     ->modalHeading('Konfirmasi Hapus Data')
                     ->modalDescription('Sebelum dihapus, Mohon Amal Sholih mengisi keterangan dihapus dibawah ini')
-                    ->form([
-                        Forms\Components\Select::make('keterangan')
+                    ->schema([
+                        Select::make('keterangan')
                             ->label('Keterangan Dihapus')
                             ->options([
                                 'Menikah' => 'Menikah',
@@ -231,7 +244,7 @@ class GenerusResource extends Resource implements HasShieldPermissions
                             ])
                             ->live()
                             ->required(),
-                        Forms\Components\Select::make('desa_id')
+                        Select::make('desa_id')
                             ->label('Nama Desa')
                             ->options(function (Generus $record) {
                                 return Desa::query()->where('daerah_id', $record->insan->daerah_id)->pluck('nm_desa', 'id');
@@ -240,7 +253,7 @@ class GenerusResource extends Resource implements HasShieldPermissions
                             ->live()
                             ->required()
                             ->visible(fn (Get $get): bool => $get('keterangan') == 'Pindah Sambung Dalam Daerah' ? true : false),
-                        Forms\Components\Select::make('kelompok_id')
+                        Select::make('kelompok_id')
                             ->label('Nama Kelompok')
                             ->options(function (Get $get) {
                                 return Kelompok::query()->where('desa_id', $get('desa_id'))->pluck('nm_kelompok', 'id');
@@ -266,11 +279,11 @@ class GenerusResource extends Resource implements HasShieldPermissions
                             ->title('Berhasil Dihapus')
                             ->send();
                     }),
-                    Tables\Actions\RestoreAction::make(),
+                    RestoreAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ])
             ->emptyStateHeading('Tidak ada data');
@@ -285,10 +298,10 @@ class GenerusResource extends Resource implements HasShieldPermissions
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListGeneruses::route('/'),
-            'create' => Pages\CreateGenerus::route('/create'),
-            'view' => Pages\ViewGenerus::route('/{record}'),
-            'edit' => Pages\EditGenerus::route('/{record}/edit'),
+            'index' => ListGeneruses::route('/'),
+            'create' => CreateGenerus::route('/create'),
+            'view' => ViewGenerus::route('/{record}'),
+            'edit' => EditGenerus::route('/{record}/edit'),
         ];
     }
 }

@@ -14,9 +14,9 @@ class SensusGenerusBar extends ChartWidget
     use HandlesPermissionWidget;
 
     protected static ?int $sort = 5;
-    protected static ?string $maxHeight = '18rem';
+    protected ?string $maxHeight = '18rem';
 
-    protected static ?string $heading = 'Sensus Generus';
+    protected ?string $heading = 'Sensus Generus';
     protected int | string | array $columnSpan = 'full';
 
     protected function getData(): array

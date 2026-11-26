@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\MinatResource\Pages;
 
+use Filament\Actions\CreateAction;
 use App\Filament\Resources\MinatResource;
 use Filament\Actions;
 use Filament\Resources\Pages\ManageRecords;
@@ -13,7 +14,7 @@ class ManageMinats extends ManageRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make()
+            CreateAction::make()
                 ->label('Tambah')
                 ->modalHeading('Tambah Minat')
                 ->modalCancelActionLabel('Batal')

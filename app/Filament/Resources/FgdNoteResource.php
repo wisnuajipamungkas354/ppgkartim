@@ -2,10 +2,21 @@
 
 namespace App\Filament\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\RichEditor;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Actions\ViewAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use App\Filament\Resources\FgdNoteResource\Pages\ListFgdNotes;
+use App\Filament\Resources\FgdNoteResource\Pages\ViewFgdNote;
 use App\Filament\Resources\FgdNoteResource\Pages;
 use App\Models\FgdNote;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -17,43 +28,43 @@ class FgdNoteResource extends Resource
 
     protected static ?string $model = FgdNote::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-document-text';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-document-text';
 
-    protected static ?string $navigationGroup = 'FGD Management';
+    protected static string | \UnitEnum | null $navigationGroup = 'FGD Management';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Section::make('Informasi Notulis')
+        return $schema
+            ->components([
+                Section::make('Informasi Notulis')
                     ->schema([
-                        Forms\Components\Select::make('fgd_group_id')
+                        Select::make('fgd_group_id')
                             ->relationship('group', 'name')
                             ->label('Grup')
                             ->disabled(),
-                        Forms\Components\Select::make('fgd_theme_id')
+                        Select::make('fgd_theme_id')
                             ->relationship('theme', 'title')
                             ->label('Tema')
                             ->disabled(),
-                        Forms\Components\TextInput::make('notulis_name')
+                        TextInput::make('notulis_name')
                             ->label('Nama Notulis')
                             ->disabled(),
                     ])->columns(3),
 
-                Forms\Components\Section::make('1. Problem - Penyebab - Solusi')
+                Section::make('1. Problem - Penyebab - Solusi')
                     ->schema([
-                        Forms\Components\RichEditor::make('problem')->disabled(),
-                        Forms\Components\RichEditor::make('penyebab')->disabled(),
-                        Forms\Components\RichEditor::make('solusi')->disabled(),
+                        RichEditor::make('problem')->disabled(),
+                        RichEditor::make('penyebab')->disabled(),
+                        RichEditor::make('solusi')->disabled(),
                     ]),
 
-                Forms\Components\Section::make('2. Action Plan')
+                Section::make('2. Action Plan')
                     ->schema([
-                        Forms\Components\RichEditor::make('ap_deskripsi')->label('Deskripsi')->disabled(),
-                        Forms\Components\RichEditor::make('ap_nama_kegiatan')->label('Nama Kegiatan')->disabled(),
-                        Forms\Components\RichEditor::make('ap_peserta')->label('Peserta')->disabled(),
-                        Forms\Components\RichEditor::make('ap_waktu')->label('Waktu')->disabled(),
-                        Forms\Components\RichEditor::make('ap_dana')->label('Dana')->disabled(),
+                        RichEditor::make('ap_deskripsi')->label('Deskripsi')->disabled(),
+                        RichEditor::make('ap_nama_kegiatan')->label('Nama Kegiatan')->disabled(),
+                        RichEditor::make('ap_peserta')->label('Peserta')->disabled(),
+                        RichEditor::make('ap_waktu')->label('Waktu')->disabled(),
+                        RichEditor::make('ap_dana')->label('Dana')->disabled(),
                     ])->columns(1),
             ]);
     }
@@ -62,19 +73,19 @@ class FgdNoteResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('group.name')
+                TextColumn::make('group.name')
                     ->label('Grup')
                     ->sortable()
                     ->searchable(),
-                Tables\Columns\TextColumn::make('theme.title')
+                TextColumn::make('theme.title')
                     ->label('Tema')
                     ->sortable()
                     ->searchable()
                     ->limit(30),
-                Tables\Columns\TextColumn::make('notulis_name')
+                TextColumn::make('notulis_name')
                     ->label('Notulis')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->label('Waktu Submit')
                     ->dateTime()
                     ->sortable(),
@@ -82,13 +93,13 @@ class FgdNoteResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\ViewAction::make(),
-                Tables\Actions\DeleteAction::make(),
+            ->recordActions([
+                ViewAction::make(),
+                DeleteAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -103,8 +114,8 @@ class FgdNoteResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListFgdNotes::route('/'),
-            'view' => Pages\ViewFgdNote::route('/{record}'),
+            'index' => ListFgdNotes::route('/'),
+            'view' => ViewFgdNote::route('/{record}'),
         ];
     }
 }
