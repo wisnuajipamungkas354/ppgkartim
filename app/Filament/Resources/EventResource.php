@@ -13,6 +13,10 @@ use Filament\Forms;
 use Filament\Forms\Components\Grid;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Section;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\TimePicker;
 use Filament\Tables;
 use Filament\Resources\Resource;
 use Filament\Tables\Columns\TextColumn;
@@ -56,203 +60,214 @@ class EventResource extends Resource
         ];
         return $form
             ->schema([
-                Grid::make(2)->schema([
-                    Forms\Components\TextInput::make('name')
-                        ->label('Nama Event')
-                        ->placeholder('Masukkan nama event')
-                        ->required(),
-
-                    Forms\Components\TextInput::make('place')
-                        ->label('Lokasi Event')
-                        ->placeholder('Masukkan nama lokasi')
-                        ->required(),
-
-                    Select::make('event_type')
-                        ->label('Jenis Kegiatan')
-                        ->options([
-                            'single'        => '1 Hari, 1 Sesi',
-                            'multi_session' => '1 Hari, Beberapa Sesi',
-                            'multi_day'     => 'Beberapa Hari (Multi Sesi)',
-                        ])
-                        ->default('single')
-                        ->required()
-                        ->live()
-                        ->columnSpanFull()
-                        ->helperText(fn (Get $get) => match($get('event_type')) {
-                            'multi_session' => 'Satu tanggal dengan beberapa sesi waktu berbeda.',
-                            'multi_day'     => 'Kegiatan berlangsung lebih dari satu hari, tiap hari bisa punya sesi berbeda.',
-                            default         => 'Kegiatan berlangsung satu hari dengan satu sesi waktu.',
-                        }),
-
-                    // Tanggal: tampil untuk single & multi_session (bukan multi_day)
-                    Forms\Components\DatePicker::make('date')
-                        ->label('Tanggal Pelaksanaan')
-                        ->required()
-                        ->visible(fn (Get $get) => in_array($get('event_type') ?? 'single', ['single', 'multi_session']))
-                        ->columnSpanFull(),
-
-                    // Waktu: hanya untuk single
-                    Forms\Components\TimePicker::make('start_time')
-                        ->label('Waktu Mulai')
-                        ->seconds(false)
-                        ->visible(fn (Get $get) => ($get('event_type') ?? 'single') === 'single'),
-
-                    Forms\Components\TimePicker::make('end_time')
-                        ->label('Waktu Selesai')
-                        ->seconds(false)
-                        ->visible(fn (Get $get) => ($get('event_type') ?? 'single') === 'single'),
-                ]),
-                
-                Forms\Components\Fieldset::make('Pengaturan Presensi')
+                Section::make('Informasi Acara')
                     ->schema([
-                        Forms\Components\Select::make('open_attendance_before')
-                            ->label('Presensi Dibuka (Sebelum Acara)')
-                            ->options([
-                                5 => '5 Menit Sebelum Acara',
-                                10 => '10 Menit Sebelum Acara',
-                                15 => '15 Menit Sebelum Acara',
-                                30 => '30 Menit Sebelum Acara',
-                                60 => '1 Jam Sebelum Acara',
-                            ])
-                            ->default(30)
-                            ->required(),
-                        
-                        Forms\Components\Select::make('late_tolerance')
-                            ->label('Toleransi Keterlambatan (Setelah Mulai)')
-                            ->options([
-                                5 => '5 Menit',
-                                10 => '10 Menit',
-                                15 => '15 Menit',
-                                20 => '20 Menit',
-                                30 => '30 Menit',
-                            ])
-                            ->default(10)
-                            ->required(),
-                    ])->columns(2),
-
-                // ── MULTI SESSION: sesi-sesi dalam 1 hari ──
-                Repeater::make('sessions')
-                    ->label('Sesi Kegiatan')
-                    ->schema([
-                        Forms\Components\TextInput::make('label')
-                            ->label('Nama Sesi')
-                            ->placeholder('Contoh: Sesi Pagi')
-                            ->required(),
-                        Forms\Components\TimePicker::make('start_time')
-                            ->label('Waktu Mulai')
-                            ->seconds(false)
-                            ->required(),
-                        Forms\Components\TimePicker::make('end_time')
-                            ->label('Waktu Selesai')
-                            ->seconds(false)
-                            ->required(),
-                    ])
-                    ->columns(3)
-                    ->columnSpanFull()
-                    ->addActionLabel('Tambah Sesi')
-                    ->minItems(1)
-                    ->visible(fn (Get $get) => $get('event_type') === 'multi_session'),
-
-                // ── MULTI DAY: tiap hari punya sesinya sendiri ──
-                // Nama field 'days' (bukan 'sessions') untuk hindari duplikat.
-                // Di handleRecordCreation, 'days' akan dipindah ke kolom 'sessions'.
-                Repeater::make('days')
-                    ->label('Hari Kegiatan')
-                    ->schema([
-                        Forms\Components\DatePicker::make('date')
-                            ->label('Tanggal')
-                            ->required()
-                            ->columnSpanFull(),
-                        Repeater::make('sesi')
-                            ->label('Sesi')
+                        Grid::make(2)
                             ->schema([
-                                Forms\Components\TextInput::make('label')
-                                    ->label('Nama Sesi')
-                                    ->placeholder('Contoh: Sesi Pagi')
+                                TextInput::make('name')
+                                    ->label('Nama Event')
+                                    ->placeholder('Masukkan nama event')
                                     ->required(),
-                                Forms\Components\TimePicker::make('start_time')
+            
+                                TextInput::make('place')
+                                    ->label('Lokasi Event')
+                                    ->placeholder('Masukkan nama lokasi')
+                                    ->required(),
+            
+                                Select::make('event_type')
+                                    ->label('Jenis Kegiatan')
+                                    ->options([
+                                        'single'        => '1 Hari, 1 Sesi',
+                                        'multi_session' => '1 Hari, Beberapa Sesi',
+                                        'multi_day'     => 'Beberapa Hari (Multi Sesi)',
+                                    ])
+                                    ->default('single')
+                                    ->required()
+                                    ->live()
+                                    ->helperText(fn (Get $get) => match($get('event_type')) {
+                                        'multi_session' => 'Satu tanggal dengan beberapa sesi waktu berbeda.',
+                                        'multi_day'     => 'Kegiatan berlangsung lebih dari satu hari, tiap hari bisa punya sesi berbeda.',
+                                        default         => 'Kegiatan berlangsung satu hari dengan satu sesi waktu.',
+                                    }),
+            
+                                // Tanggal: tampil untuk single & multi_session (bukan multi_day)
+                                DatePicker::make('date')
+                                    ->label('Tanggal Pelaksanaan')
+                                    ->required()
+                                    ->visible(fn (Get $get) => in_array($get('event_type') ?? 'single', ['single', 'multi_session'])),
+            
+                                // Waktu: hanya untuk single
+                                TimePicker::make('start_time')
                                     ->label('Waktu Mulai')
                                     ->seconds(false)
-                                    ->required(),
-                                Forms\Components\TimePicker::make('end_time')
+                                    ->visible(fn (Get $get) => ($get('event_type') ?? 'single') === 'single'),
+            
+                                TimePicker::make('end_time')
                                     ->label('Waktu Selesai')
                                     ->seconds(false)
+                                    ->visible(fn (Get $get) => ($get('event_type') ?? 'single') === 'single'),
+                            ]),
+                        
+                        Forms\Components\Fieldset::make('Pengaturan Presensi')
+                            ->schema([
+                                Forms\Components\Select::make('open_attendance_before')
+                                    ->label('Presensi Dibuka (Sebelum Acara)')
+                                    ->options([
+                                        5 => '5 Menit Sebelum Acara',
+                                        10 => '10 Menit Sebelum Acara',
+                                        15 => '15 Menit Sebelum Acara',
+                                        30 => '30 Menit Sebelum Acara',
+                                        60 => '1 Jam Sebelum Acara',
+                                    ])
+                                    ->default(30)
                                     ->required(),
-                            ])
-                            ->columns(3)
-                            ->addActionLabel('Tambah Sesi')
-                            ->minItems(1)
-                            ->columnSpanFull(),
-                    ])
-                    ->columnSpanFull()
-                    ->addActionLabel('Tambah Hari')
-                    ->minItems(1)
-                    ->visible(fn (Get $get) => $get('event_type') === 'multi_day'),
+                                
+                                Forms\Components\Select::make('late_tolerance')
+                                    ->label('Toleransi Keterlambatan (Setelah Mulai)')
+                                    ->options([
+                                        5 => '5 Menit',
+                                        10 => '10 Menit',
+                                        15 => '15 Menit',
+                                        20 => '20 Menit',
+                                        30 => '30 Menit',
+                                    ])
+                                    ->default(10)
+                                    ->required(),
+                            ])->columns(2),
+                    ]),
 
-                // konfigurasi kolom dinamis
-                Repeater::make('column_config')
-                    ->label('Konfigurasi Kolom Peserta')
+                    Section::make('Pengaturan Sesi')        // ── MULTI SESSION: sesi-sesi dalam 1 hari ──
+                        ->schema([
+                            Repeater::make('sessions')
+                                ->label('Sesi Kegiatan')
+                                ->schema([
+                                    Forms\Components\TextInput::make('label')
+                                        ->label('Nama Sesi')
+                                        ->placeholder('Contoh: Sesi Pagi')
+                                        ->required(),
+                                    Forms\Components\TimePicker::make('start_time')
+                                        ->label('Waktu Mulai')
+                                        ->seconds(false)
+                                        ->required(),
+                                    Forms\Components\TimePicker::make('end_time')
+                                        ->label('Waktu Selesai')
+                                        ->seconds(false)
+                                        ->required(),
+                                ])
+                                ->columns(3)
+                                ->columnSpanFull()
+                                ->addActionLabel('Tambah Sesi')
+                                ->minItems(1)
+                                ->visible(fn (Get $get) => $get('event_type') === 'multi_session'),
+            
+                            // ── MULTI DAY: tiap hari punya sesinya sendiri ──
+                            // Nama field 'days' (bukan 'sessions') untuk hindari duplikat.
+                            // Di handleRecordCreation, 'days' akan dipindah ke kolom 'sessions'.
+                            Repeater::make('days')
+                                ->label('Hari Kegiatan')
+                                ->schema([
+                                    Forms\Components\DatePicker::make('date')
+                                        ->label('Tanggal')
+                                        ->required()
+                                        ->columnSpanFull(),
+                                    Repeater::make('sesi')
+                                        ->label('Sesi')
+                                        ->schema([
+                                            Forms\Components\TextInput::make('label')
+                                                ->label('Nama Sesi')
+                                                ->placeholder('Contoh: Sesi Pagi')
+                                                ->required(),
+                                            Forms\Components\TimePicker::make('start_time')
+                                                ->label('Waktu Mulai')
+                                                ->seconds(false)
+                                                ->required(),
+                                            Forms\Components\TimePicker::make('end_time')
+                                                ->label('Waktu Selesai')
+                                                ->seconds(false)
+                                                ->required(),
+                                        ])
+                                        ->columns(3)
+                                        ->addActionLabel('Tambah Sesi')
+                                        ->minItems(1)
+                                        ->columnSpanFull(),
+                                ])
+                                ->columnSpanFull()
+                                ->addActionLabel('Tambah Hari')
+                                ->minItems(1)
+                                ->visible(fn (Get $get) => $get('event_type') === 'multi_day'),
+                        ])
+                        ->visible(fn (Get $get) => $get('event_type') != 'single'),
+                Section::make('Pengaturan Lanjutan')
                     ->schema([
-                        Forms\Components\TextInput::make('label')
-                            ->label('Judul Kolom')
-                            ->placeholder('Contoh : Nama Lengkap')
-                            ->required()
-                            ->live(debounce: 400)
-                            ->afterStateUpdated(function (Set $set, ?string $state) {
-                                $set('field', Str::snake($state ?? ''));
-                            }),
-                        Forms\Components\TextInput::make('field')
-                            ->label('Nama Kolom')
-                            ->placeholder('Contoh : nama_lengkap')
-                            ->required()
-                            ->live(debounce: 300)
-                            ->afterStateUpdated(fn (Set $set, ?string $state) =>
-                                $set('field', strtolower(preg_replace('/[^a-z0-9_]/', '', strtolower($state ?? '')))
-                            ))
-                            ->rules(['regex:/^[a-z][a-z0-9_]*$/'])
-                            ->validationMessages(['regex' => 'Hanya boleh huruf kecil, angka, dan underscore (_).']),
-                        Forms\Components\Select::make('type')
-                            ->label('Tipe Kolom')
-                            ->options([
-                                'string' => 'Tulisan/Teks',
-                                'select' => 'Pilihan',
-                                'number' => 'Angka',
-                                'boolean' => 'Ya/Tidak',
-                            ])
-                            ->live()
-                            ->required(),
-                        Forms\Components\Repeater::make('options')
-                            ->label('Buat Pilihan')
-                            ->simple(Forms\Components\TextInput::make('option_name')
-                                    ->label('Nama Pilihan')
-                                    ->required())
-                            ->visible(fn(Get $get) => $get('type') === 'select'),
-                        Forms\Components\Toggle::make('searchable')
-                            ->label('Dapat dicari ?'),
-                        Forms\Components\Toggle::make('filterable')
-                            ->label('Dapat difilter ?')
-                            ->visible(fn(Get $get) => $get('type') === 'select'),
-                        Forms\Components\Toggle::make('hidden')
-                            ->label('Sembunyikan kolom secara default ?'),
-                ])
-                ->columns(3)
-                ->columnSpanFull()
-                ->addActionLabel('Tambah Kolom')
-                ->required(),
-                FileUpload::make('poster_image')
-                    ->label('Poster Event')
-                    ->disk('public')
-                    ->image()
-                    ->imageEditor()
-                    ->imageCropAspectRatio('3:4')
-                    ->imagePreviewHeight('250')
-                    ->imageResizeMode('cover')
-                    ->imageResizeTargetWidth(600)
-                    ->imageResizeTargetHeight(800)
-                    ->directory('events/posters')
-                    ->maxSize(2048) // ukuran maksimal 2MB
-                    ->hint('Ukuran maksimal 2MB. Rasio 3:4 (potrait)')
-                    ->columnSpanFull(),
+                        // konfigurasi kolom dinamis
+                        Repeater::make('column_config')
+                            ->label('Konfigurasi Kolom Peserta')
+                            ->schema([
+                                Forms\Components\TextInput::make('label')
+                                    ->label('Judul Kolom')
+                                    ->placeholder('Contoh : Nama Lengkap')
+                                    ->required()
+                                    ->live(debounce: 400)
+                                    ->afterStateUpdated(function (Set $set, ?string $state) {
+                                        $set('field', Str::snake($state ?? ''));
+                                    }),
+                                Forms\Components\TextInput::make('field')
+                                    ->label('Nama Kolom')
+                                    ->placeholder('Contoh : nama_lengkap')
+                                    ->required()
+                                    ->live(debounce: 300)
+                                    ->afterStateUpdated(fn (Set $set, ?string $state) =>
+                                        $set('field', strtolower(preg_replace('/[^a-z0-9_]/', '', strtolower($state ?? '')))
+                                    ))
+                                    ->rules(['regex:/^[a-z][a-z0-9_]*$/'])
+                                    ->validationMessages(['regex' => 'Hanya boleh huruf kecil, angka, dan underscore (_).']),
+                                Forms\Components\Select::make('type')
+                                    ->label('Tipe Kolom')
+                                    ->options([
+                                        'string' => 'Tulisan/Teks',
+                                        'select' => 'Pilihan',
+                                        'number' => 'Angka',
+                                        'boolean' => 'Ya/Tidak',
+                                    ])
+                                    ->live()
+                                    ->required(),
+                                Forms\Components\Repeater::make('options')
+                                    ->label('Buat Pilihan')
+                                    ->simple(Forms\Components\TextInput::make('option_name')
+                                            ->label('Nama Pilihan')
+                                            ->required())
+                                    ->visible(fn(Get $get) => $get('type') === 'select'),
+                                Forms\Components\Toggle::make('searchable')
+                                    ->label('Dapat dicari ?'),
+                                Forms\Components\Toggle::make('filterable')
+                                    ->label('Dapat difilter ?')
+                                    ->visible(fn(Get $get) => $get('type') === 'select'),
+                                Forms\Components\Toggle::make('hidden')
+                                    ->label('Sembunyikan kolom secara default ?'),
+                        ])
+                        ->columns(3)
+                        ->columnSpanFull()
+                        ->addActionLabel('Tambah Kolom')
+                        ->required(),
+                    ]),
+
+                Section::make()
+                    ->schema([
+                        FileUpload::make('poster_image')
+                                ->label('Poster Event')
+                                ->disk('public')
+                                ->image()
+                                ->imageEditor()
+                                ->imageCropAspectRatio('3:4')
+                                ->imagePreviewHeight('250')
+                                ->imageResizeMode('cover')
+                                ->imageResizeTargetWidth(600)
+                                ->imageResizeTargetHeight(800)
+                                ->directory('events/posters')
+                                ->maxSize(2048) // ukuran maksimal 2MB
+                                ->hint('Ukuran maksimal 2MB. Rasio 3:4 (potrait)')
+                                ->columnSpanFull(),
+                    ])
             ]);
     }
 

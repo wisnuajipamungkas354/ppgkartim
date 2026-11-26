@@ -126,9 +126,9 @@ class RegistrasiGenerusForm extends Component implements HasForms
                                 ->placeholder('Masukkan disini')
                         ])
                         ->visible(fn(Get $get) => !$get('kategori') == null && !in_array($get('kategori'), ['PAUD', 'CABERAWIT']))
-                ])
-                    ->columnSpanFull()
-                    ->submitAction((new HtmlString(Blade::render(<<<BLADE
+                ])->skippable()
+                ->columnSpanFull()
+                ->submitAction((new HtmlString(Blade::render(<<<BLADE
                 <x-filament::button
                     color="success"
                     wire:click="submit"
