@@ -1,108 +1,75 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Policies;
 
-use App\Models\User;
+use Illuminate\Foundation\Auth\User as AuthUser;
 use App\Models\FgdSession;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
 class FgdSessionPolicy
 {
     use HandlesAuthorization;
-
-    /**
-     * Determine whether the user can view any models.
-     */
-    public function viewAny(User $user): bool
+    
+    public function viewAny(AuthUser $authUser): bool
     {
-        return $user->can('view_any_fgd::session');
+        return $authUser->can('ViewAny:FgdSession');
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
-    public function view(User $user, FgdSession $fgdSession): bool
+    public function view(AuthUser $authUser, FgdSession $fgdSession): bool
     {
-        return $user->can('view_fgd::session');
+        return $authUser->can('View:FgdSession');
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
-    public function create(User $user): bool
+    public function create(AuthUser $authUser): bool
     {
-        return $user->can('create_fgd::session');
+        return $authUser->can('Create:FgdSession');
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
-    public function update(User $user, FgdSession $fgdSession): bool
+    public function update(AuthUser $authUser, FgdSession $fgdSession): bool
     {
-        return $user->can('update_fgd::session');
+        return $authUser->can('Update:FgdSession');
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
-    public function delete(User $user, FgdSession $fgdSession): bool
+    public function delete(AuthUser $authUser, FgdSession $fgdSession): bool
     {
-        return $user->can('delete_fgd::session');
+        return $authUser->can('Delete:FgdSession');
     }
 
-    /**
-     * Determine whether the user can bulk delete.
-     */
-    public function deleteAny(User $user): bool
+    public function deleteAny(AuthUser $authUser): bool
     {
-        return $user->can('delete_any_fgd::session');
+        return $authUser->can('DeleteAny:FgdSession');
     }
 
-    /**
-     * Determine whether the user can permanently delete.
-     */
-    public function forceDelete(User $user, FgdSession $fgdSession): bool
+    public function restore(AuthUser $authUser, FgdSession $fgdSession): bool
     {
-        return $user->can('force_delete_fgd::session');
+        return $authUser->can('Restore:FgdSession');
     }
 
-    /**
-     * Determine whether the user can permanently bulk delete.
-     */
-    public function forceDeleteAny(User $user): bool
+    public function forceDelete(AuthUser $authUser, FgdSession $fgdSession): bool
     {
-        return $user->can('force_delete_any_fgd::session');
+        return $authUser->can('ForceDelete:FgdSession');
     }
 
-    /**
-     * Determine whether the user can restore.
-     */
-    public function restore(User $user, FgdSession $fgdSession): bool
+    public function forceDeleteAny(AuthUser $authUser): bool
     {
-        return $user->can('restore_fgd::session');
+        return $authUser->can('ForceDeleteAny:FgdSession');
     }
 
-    /**
-     * Determine whether the user can bulk restore.
-     */
-    public function restoreAny(User $user): bool
+    public function restoreAny(AuthUser $authUser): bool
     {
-        return $user->can('restore_any_fgd::session');
+        return $authUser->can('RestoreAny:FgdSession');
     }
 
-    /**
-     * Determine whether the user can replicate.
-     */
-    public function replicate(User $user, FgdSession $fgdSession): bool
+    public function replicate(AuthUser $authUser, FgdSession $fgdSession): bool
     {
-        return $user->can('replicate_fgd::session');
+        return $authUser->can('Replicate:FgdSession');
     }
 
-    /**
-     * Determine whether the user can reorder.
-     */
-    public function reorder(User $user): bool
+    public function reorder(AuthUser $authUser): bool
     {
-        return $user->can('reorder_fgd::session');
+        return $authUser->can('Reorder:FgdSession');
     }
+
 }

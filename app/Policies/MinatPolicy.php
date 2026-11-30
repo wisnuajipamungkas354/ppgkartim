@@ -1,108 +1,75 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Policies;
 
-use App\Models\User;
+use Illuminate\Foundation\Auth\User as AuthUser;
 use App\Models\Minat;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
 class MinatPolicy
 {
     use HandlesAuthorization;
-
-    /**
-     * Determine whether the user can view any models.
-     */
-    public function viewAny(User $user): bool
+    
+    public function viewAny(AuthUser $authUser): bool
     {
-        return $user->can('view_any_minat');
+        return $authUser->can('ViewAny:Minat');
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
-    public function view(User $user, Minat $minat): bool
+    public function view(AuthUser $authUser, Minat $minat): bool
     {
-        return $user->can('view_minat');
+        return $authUser->can('View:Minat');
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
-    public function create(User $user): bool
+    public function create(AuthUser $authUser): bool
     {
-        return $user->can('create_minat');
+        return $authUser->can('Create:Minat');
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
-    public function update(User $user, Minat $minat): bool
+    public function update(AuthUser $authUser, Minat $minat): bool
     {
-        return $user->can('update_minat');
+        return $authUser->can('Update:Minat');
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
-    public function delete(User $user, Minat $minat): bool
+    public function delete(AuthUser $authUser, Minat $minat): bool
     {
-        return $user->can('delete_minat');
+        return $authUser->can('Delete:Minat');
     }
 
-    /**
-     * Determine whether the user can bulk delete.
-     */
-    public function deleteAny(User $user): bool
+    public function deleteAny(AuthUser $authUser): bool
     {
-        return $user->can('delete_any_minat');
+        return $authUser->can('DeleteAny:Minat');
     }
 
-    /**
-     * Determine whether the user can permanently delete.
-     */
-    public function forceDelete(User $user, Minat $minat): bool
+    public function restore(AuthUser $authUser, Minat $minat): bool
     {
-        return $user->can('force_delete_minat');
+        return $authUser->can('Restore:Minat');
     }
 
-    /**
-     * Determine whether the user can permanently bulk delete.
-     */
-    public function forceDeleteAny(User $user): bool
+    public function forceDelete(AuthUser $authUser, Minat $minat): bool
     {
-        return $user->can('force_delete_any_minat');
+        return $authUser->can('ForceDelete:Minat');
     }
 
-    /**
-     * Determine whether the user can restore.
-     */
-    public function restore(User $user, Minat $minat): bool
+    public function forceDeleteAny(AuthUser $authUser): bool
     {
-        return $user->can('restore_minat');
+        return $authUser->can('ForceDeleteAny:Minat');
     }
 
-    /**
-     * Determine whether the user can bulk restore.
-     */
-    public function restoreAny(User $user): bool
+    public function restoreAny(AuthUser $authUser): bool
     {
-        return $user->can('restore_any_minat');
+        return $authUser->can('RestoreAny:Minat');
     }
 
-    /**
-     * Determine whether the user can replicate.
-     */
-    public function replicate(User $user, Minat $minat): bool
+    public function replicate(AuthUser $authUser, Minat $minat): bool
     {
-        return $user->can('replicate_minat');
+        return $authUser->can('Replicate:Minat');
     }
 
-    /**
-     * Determine whether the user can reorder.
-     */
-    public function reorder(User $user): bool
+    public function reorder(AuthUser $authUser): bool
     {
-        return $user->can('reorder_minat');
+        return $authUser->can('Reorder:Minat');
     }
+
 }

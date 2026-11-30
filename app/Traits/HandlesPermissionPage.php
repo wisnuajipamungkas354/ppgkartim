@@ -8,7 +8,7 @@ trait HandlesPermissionPage
 {
   protected static function permissionKey(): string
   {
-      return 'page_' . static::getPageSlug();
+      return 'View:' . static::getPageSlug();
   }
 
   protected static function getPageSlug(): string

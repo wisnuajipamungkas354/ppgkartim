@@ -1,108 +1,75 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Policies;
 
-use App\Models\User;
+use Illuminate\Foundation\Auth\User as AuthUser;
 use App\Models\UangKas;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
 class UangKasPolicy
 {
     use HandlesAuthorization;
-
-    /**
-     * Determine whether the user can view any models.
-     */
-    public function viewAny(User $user): bool
+    
+    public function viewAny(AuthUser $authUser): bool
     {
-        return $user->can('view_any_uang::kas');
+        return $authUser->can('ViewAny:UangKas');
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
-    public function view(User $user, UangKas $uangKas): bool
+    public function view(AuthUser $authUser, UangKas $uangKas): bool
     {
-        return $user->can('view_uang::kas');
+        return $authUser->can('View:UangKas');
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
-    public function create(User $user): bool
+    public function create(AuthUser $authUser): bool
     {
-        return $user->can('create_uang::kas');
+        return $authUser->can('Create:UangKas');
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
-    public function update(User $user, UangKas $uangKas): bool
+    public function update(AuthUser $authUser, UangKas $uangKas): bool
     {
-        return $user->can('update_uang::kas');
+        return $authUser->can('Update:UangKas');
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
-    public function delete(User $user, UangKas $uangKas): bool
+    public function delete(AuthUser $authUser, UangKas $uangKas): bool
     {
-        return $user->can('delete_uang::kas');
+        return $authUser->can('Delete:UangKas');
     }
 
-    /**
-     * Determine whether the user can bulk delete.
-     */
-    public function deleteAny(User $user): bool
+    public function deleteAny(AuthUser $authUser): bool
     {
-        return $user->can('delete_any_uang::kas');
+        return $authUser->can('DeleteAny:UangKas');
     }
 
-    /**
-     * Determine whether the user can permanently delete.
-     */
-    public function forceDelete(User $user, UangKas $uangKas): bool
+    public function restore(AuthUser $authUser, UangKas $uangKas): bool
     {
-        return $user->can('force_delete_uang::kas');
+        return $authUser->can('Restore:UangKas');
     }
 
-    /**
-     * Determine whether the user can permanently bulk delete.
-     */
-    public function forceDeleteAny(User $user): bool
+    public function forceDelete(AuthUser $authUser, UangKas $uangKas): bool
     {
-        return $user->can('force_delete_any_uang::kas');
+        return $authUser->can('ForceDelete:UangKas');
     }
 
-    /**
-     * Determine whether the user can restore.
-     */
-    public function restore(User $user, UangKas $uangKas): bool
+    public function forceDeleteAny(AuthUser $authUser): bool
     {
-        return $user->can('restore_uang::kas');
+        return $authUser->can('ForceDeleteAny:UangKas');
     }
 
-    /**
-     * Determine whether the user can bulk restore.
-     */
-    public function restoreAny(User $user): bool
+    public function restoreAny(AuthUser $authUser): bool
     {
-        return $user->can('restore_any_uang::kas');
+        return $authUser->can('RestoreAny:UangKas');
     }
 
-    /**
-     * Determine whether the user can replicate.
-     */
-    public function replicate(User $user, UangKas $uangKas): bool
+    public function replicate(AuthUser $authUser, UangKas $uangKas): bool
     {
-        return $user->can('replicate_uang::kas');
+        return $authUser->can('Replicate:UangKas');
     }
 
-    /**
-     * Determine whether the user can reorder.
-     */
-    public function reorder(User $user): bool
+    public function reorder(AuthUser $authUser): bool
     {
-        return $user->can('reorder_uang::kas');
+        return $authUser->can('Reorder:UangKas');
     }
+
 }

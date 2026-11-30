@@ -12,7 +12,7 @@ trait HandlesActiveRolePermission
      */
     protected static function permissionKey(string $action): string
     {
-        return $action . '_' . static::getPermissionSlug();
+        return $action . ':' . static::getPermissionSlug();
     }
 
     protected static function isCombinedWords($string)
@@ -28,61 +28,52 @@ trait HandlesActiveRolePermission
     protected static function getPermissionSlug(): string
     {
         // Menghilangkan kata Resource
-        $slug = str_replace('Resource', '', class_basename(static::class));
-
-        if(static::isCombinedWords($slug)) {
-            $str = strtolower(preg_replace('/([A-Z])/', '::$1', $slug));
-            $str = ltrim($str, ':');
-        } else {
-            $str = strtolower($slug);
-        }
-
-        return $str;
+        return str_replace('Resource', '', class_basename(static::class));
     }
 
     // Filament resource access gates
     public static function canViewAny(): bool
     {
-        return RolePermission::can(static::permissionKey('view_any'));
+        return RolePermission::can(static::permissionKey('ViewAny'));
     }
 
     public static function canView(Model $record): bool
     {
-        return RolePermission::can(static::permissionKey('view'));
+        return RolePermission::can(static::permissionKey('View'));
     }
 
     public static function canCreate(): bool
     {
-        return RolePermission::can(static::permissionKey('create'));
+        return RolePermission::can(static::permissionKey('Create'));
     }
 
     public static function canEdit(Model $record): bool
     {
-        return RolePermission::can(static::permissionKey('update'));
+        return RolePermission::can(static::permissionKey('Update'));
     }
 
     public static function canDelete(Model $record): bool
     {
-        return RolePermission::can(static::permissionKey('delete'));
+        return RolePermission::can(static::permissionKey('Delete'));
     }
 
     public static function canForceDelete(Model $record): bool
     {
-        return RolePermission::can(static::permissionKey('force_delete'));
+        return RolePermission::can(static::permissionKey('ForceDelete'));
     }
 
     public static function canRestore(Model $record): bool
     {
-        return RolePermission::can(static::permissionKey('restore'));
+        return RolePermission::can(static::permissionKey('Restore'));
     }
 
     public static function canReplicate(Model $record): bool
     {
-        return RolePermission::can(static::permissionKey('replicate'));
+        return RolePermission::can(static::permissionKey('Replicate'));
     }
 
     public static function canReorder(): bool
     {
-        return RolePermission::can(static::permissionKey('reorder'));
+        return RolePermission::can(static::permissionKey('Reorder'));
     }
 }

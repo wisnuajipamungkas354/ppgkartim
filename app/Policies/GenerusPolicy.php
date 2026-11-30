@@ -1,108 +1,75 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Policies;
 
-use App\Models\User;
+use Illuminate\Foundation\Auth\User as AuthUser;
 use App\Models\Generus;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
 class GenerusPolicy
 {
     use HandlesAuthorization;
-
-    /**
-     * Determine whether the user can view any models.
-     */
-    public function viewAny(User $user): bool
+    
+    public function viewAny(AuthUser $authUser): bool
     {
-        return $user->can('view_any_generus');
+        return $authUser->can('ViewAny:Generus');
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
-    public function view(User $user, Generus $generus): bool
+    public function view(AuthUser $authUser, Generus $generus): bool
     {
-        return $user->can('view_generus');
+        return $authUser->can('View:Generus');
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
-    public function create(User $user): bool
+    public function create(AuthUser $authUser): bool
     {
-        return $user->can('create_generus');
+        return $authUser->can('Create:Generus');
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
-    public function update(User $user, Generus $generus): bool
+    public function update(AuthUser $authUser, Generus $generus): bool
     {
-        return $user->can('update_generus');
+        return $authUser->can('Update:Generus');
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
-    public function delete(User $user, Generus $generus): bool
+    public function delete(AuthUser $authUser, Generus $generus): bool
     {
-        return $user->can('delete_generus');
+        return $authUser->can('Delete:Generus');
     }
 
-    /**
-     * Determine whether the user can bulk delete.
-     */
-    public function deleteAny(User $user): bool
+    public function deleteAny(AuthUser $authUser): bool
     {
-        return $user->can('delete_any_generus');
+        return $authUser->can('DeleteAny:Generus');
     }
 
-    /**
-     * Determine whether the user can permanently delete.
-     */
-    public function forceDelete(User $user, Generus $generus): bool
+    public function restore(AuthUser $authUser, Generus $generus): bool
     {
-        return $user->can('force_delete_generus');
+        return $authUser->can('Restore:Generus');
     }
 
-    /**
-     * Determine whether the user can permanently bulk delete.
-     */
-    public function forceDeleteAny(User $user): bool
+    public function forceDelete(AuthUser $authUser, Generus $generus): bool
     {
-        return $user->can('force_delete_any_generus');
+        return $authUser->can('ForceDelete:Generus');
     }
 
-    /**
-     * Determine whether the user can restore.
-     */
-    public function restore(User $user, Generus $generus): bool
+    public function forceDeleteAny(AuthUser $authUser): bool
     {
-        return $user->can('restore_generus');
+        return $authUser->can('ForceDeleteAny:Generus');
     }
 
-    /**
-     * Determine whether the user can bulk restore.
-     */
-    public function restoreAny(User $user): bool
+    public function restoreAny(AuthUser $authUser): bool
     {
-        return $user->can('restore_any_generus');
+        return $authUser->can('RestoreAny:Generus');
     }
 
-    /**
-     * Determine whether the user can replicate.
-     */
-    public function replicate(User $user, Generus $generus): bool
+    public function replicate(AuthUser $authUser, Generus $generus): bool
     {
-        return $user->can('replicate_generus');
+        return $authUser->can('Replicate:Generus');
     }
 
-    /**
-     * Determine whether the user can reorder.
-     */
-    public function reorder(User $user): bool
+    public function reorder(AuthUser $authUser): bool
     {
-        return $user->can('reorder_generus');
+        return $authUser->can('Reorder:Generus');
     }
+
 }

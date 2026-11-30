@@ -22,6 +22,7 @@ use App\Filament\Resources\RoleResource\Pages;
 use BezhanSalleh\FilamentShield\Support\Utils;
 use BezhanSalleh\FilamentShield\Traits\HasShieldFormComponents;
 use App\Traits\HandlesActiveRolePermission;
+use BackedEnum;
 use Filament\Facades\Filament;
 use Filament\Forms;
 use Filament\Resources\Resource;
@@ -37,6 +38,8 @@ class RoleResource extends Resource implements HasShieldPermissions
     use HasShieldFormComponents, HandlesActiveRolePermission;
 
     protected static ?string $recordTitleAttribute = 'name';
+
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-lock-closed';
 
     public static function getPermissionPrefixes(): array
     {
@@ -54,40 +57,37 @@ class RoleResource extends Resource implements HasShieldPermissions
     {
         return $schema
             ->components([
-                Grid::make()
+                Section::make()
                     ->schema([
-                        Section::make()
-                            ->schema([
-                                TextInput::make('name')
-                                    ->label(__('filament-shield::filament-shield.field.name'))
-                                    ->unique(
-                                        ignoreRecord: true, /** @phpstan-ignore-next-line */
-                                        modifyRuleUsing: fn (Unique $rule) => Utils::isTenancyEnabled() ? $rule->where(Utils::getTenantModelForeignKey(), Filament::getTenant()?->id) : $rule
-                                    )
-                                    ->required()
-                                    ->maxLength(255),
+                        TextInput::make('name')
+                            ->label(__('filament-shield::filament-shield.field.name'))
+                            ->unique(
+                                ignoreRecord: true, /** @phpstan-ignore-next-line */
+                                modifyRuleUsing: fn (Unique $rule) => Utils::isTenancyEnabled() ? $rule->where(Utils::getTenantModelForeignKey(), Filament::getTenant()?->id) : $rule
+                            )
+                            ->required()
+                            ->maxLength(255),
 
-                                TextInput::make('guard_name')
-                                    ->label(__('filament-shield::filament-shield.field.guard_name'))
-                                    ->default(Utils::getFilamentAuthGuard())
-                                    ->nullable()
-                                    ->maxLength(255),
+                        TextInput::make('guard_name')
+                            ->label(__('filament-shield::filament-shield.field.guard_name'))
+                            ->default(Utils::getFilamentAuthGuard())
+                            ->nullable()
+                            ->maxLength(255),
 
-                                Select::make(config('permission.column_names.team_foreign_key'))
-                                    ->label(__('filament-shield::filament-shield.field.team'))
-                                    ->placeholder(__('filament-shield::filament-shield.field.team.placeholder'))
-                                    /** @phpstan-ignore-next-line */
-                                    ->default([Filament::getTenant()?->id])
-                                    ->options(fn (): Arrayable => Utils::getTenantModel() ? Utils::getTenantModel()::pluck('name', 'id') : collect())
-                                    ->hidden(fn (): bool => ! (static::shield()->isCentralApp() && Utils::isTenancyEnabled()))
-                                    ->dehydrated(fn (): bool => ! (static::shield()->isCentralApp() && Utils::isTenancyEnabled())),
-                                static::getSelectAllFormComponent(),
+                        Select::make(config('permission.column_names.team_foreign_key'))
+                            ->label(__('filament-shield::filament-shield.field.team'))
+                            ->placeholder(__('filament-shield::filament-shield.field.team.placeholder'))
+                            /** @phpstan-ignore-next-line */
+                            ->default([Filament::getTenant()?->id])
+                            ->options(fn (): Arrayable => Utils::getTenantModel() ? Utils::getTenantModel()::pluck('name', 'id') : collect())
+                            ->hidden(fn (): bool => ! (static::shield()->isCentralApp() && Utils::isTenancyEnabled()))
+                            ->dehydrated(fn (): bool => ! (static::shield()->isCentralApp() && Utils::isTenancyEnabled())),
+                        static::getSelectAllFormComponent(),
 
-                            ])
-                            ->columns([
-                                'sm' => 2,
-                                'lg' => 3,
-                            ]),
+                    ])
+                    ->columns([
+                        'sm' => 2,
+                        'lg' => 3,
                     ]),
                 static::getShieldFormComponents(),
             ]);

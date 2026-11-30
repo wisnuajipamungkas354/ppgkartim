@@ -1,108 +1,75 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Policies;
 
-use App\Models\User;
+use Illuminate\Foundation\Auth\User as AuthUser;
 use App\Models\PjpReport;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
 class PjpReportPolicy
 {
     use HandlesAuthorization;
-
-    /**
-     * Determine whether the user can view any models.
-     */
-    public function viewAny(User $user): bool
+    
+    public function viewAny(AuthUser $authUser): bool
     {
-        return $user->can('view_any_pjp::report');
+        return $authUser->can('ViewAny:PjpReport');
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
-    public function view(User $user, PjpReport $pjpReport): bool
+    public function view(AuthUser $authUser, PjpReport $pjpReport): bool
     {
-        return $user->can('view_pjp::report');
+        return $authUser->can('View:PjpReport');
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
-    public function create(User $user): bool
+    public function create(AuthUser $authUser): bool
     {
-        return $user->can('create_pjp::report');
+        return $authUser->can('Create:PjpReport');
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
-    public function update(User $user, PjpReport $pjpReport): bool
+    public function update(AuthUser $authUser, PjpReport $pjpReport): bool
     {
-        return $user->can('update_pjp::report');
+        return $authUser->can('Update:PjpReport');
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
-    public function delete(User $user, PjpReport $pjpReport): bool
+    public function delete(AuthUser $authUser, PjpReport $pjpReport): bool
     {
-        return $user->can('delete_pjp::report');
+        return $authUser->can('Delete:PjpReport');
     }
 
-    /**
-     * Determine whether the user can bulk delete.
-     */
-    public function deleteAny(User $user): bool
+    public function deleteAny(AuthUser $authUser): bool
     {
-        return $user->can('delete_any_pjp::report');
+        return $authUser->can('DeleteAny:PjpReport');
     }
 
-    /**
-     * Determine whether the user can permanently delete.
-     */
-    public function forceDelete(User $user, PjpReport $pjpReport): bool
+    public function restore(AuthUser $authUser, PjpReport $pjpReport): bool
     {
-        return $user->can('force_delete_pjp::report');
+        return $authUser->can('Restore:PjpReport');
     }
 
-    /**
-     * Determine whether the user can permanently bulk delete.
-     */
-    public function forceDeleteAny(User $user): bool
+    public function forceDelete(AuthUser $authUser, PjpReport $pjpReport): bool
     {
-        return $user->can('force_delete_any_pjp::report');
+        return $authUser->can('ForceDelete:PjpReport');
     }
 
-    /**
-     * Determine whether the user can restore.
-     */
-    public function restore(User $user, PjpReport $pjpReport): bool
+    public function forceDeleteAny(AuthUser $authUser): bool
     {
-        return $user->can('restore_pjp::report');
+        return $authUser->can('ForceDeleteAny:PjpReport');
     }
 
-    /**
-     * Determine whether the user can bulk restore.
-     */
-    public function restoreAny(User $user): bool
+    public function restoreAny(AuthUser $authUser): bool
     {
-        return $user->can('restore_any_pjp::report');
+        return $authUser->can('RestoreAny:PjpReport');
     }
 
-    /**
-     * Determine whether the user can replicate.
-     */
-    public function replicate(User $user, PjpReport $pjpReport): bool
+    public function replicate(AuthUser $authUser, PjpReport $pjpReport): bool
     {
-        return $user->can('replicate_pjp::report');
+        return $authUser->can('Replicate:PjpReport');
     }
 
-    /**
-     * Determine whether the user can reorder.
-     */
-    public function reorder(User $user): bool
+    public function reorder(AuthUser $authUser): bool
     {
-        return $user->can('reorder_pjp::report');
+        return $authUser->can('Reorder:PjpReport');
     }
+
 }

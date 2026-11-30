@@ -8,7 +8,7 @@ trait HandlesPermissionWidget
 {
   protected static function permissionKey(): string
   {
-      return 'widget_' . static::getWidgetSlug();
+      return 'View:' . static::getWidgetSlug();
   }
 
   protected static function getWidgetSlug(): string
